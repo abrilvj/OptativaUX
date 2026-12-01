@@ -1,0 +1,796 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>uply · Prototipo del armador de CVs</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Source+Sans+3:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;
+--b50:#F5F7FB;--b100:#E9EEF5;--b200:#CDD9E9;--b300:#A5BAD8;--b400:#7697C4;--b500:#4E78B2;--b600:#3666A8;--b700:#305A95;--b800:#2A4D7F;--b900:#234069;
+--n0:#FFFFFF;--n50:#FBF8F2;--n100:#F6F1E7;--n200:#EADFCB;--n300:#D9CBB3;--n400:#A8987F;--n500:#8A7B66;--n600:#5C5042;--n700:#3F362C;--n900:#1F1B16;
+--sand:#DCC9B3;--sand50:#F5F0EA;--sand900:#4B3D30;
+--ok:#166534;--okbg:#F0FDF4;--warn:#92400E;--warnbg:#FFFBEB;--err:#B91C1C;--errbg:#FEF2F2;
+--serif:Fraunces,Georgia,"Times New Roman",serif;--sans:"Source Sans 3","Segoe UI",system-ui,sans-serif;
+--ink:var(--n900);--mid:var(--n600);--line:var(--n200);--fill:var(--n100);--fill2:var(--n200);--dark:var(--n500);--bg:var(--n100)}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:var(--bg);font-size:14px}
+button{font:inherit;cursor:pointer}
+input,textarea,select{font:inherit;color:var(--ink)}
+.mono{font-family:ui-monospace,Menlo,Consolas,monospace}
+
+/* barra superior de la herramienta */
+.toolbar{position:sticky;top:0;z-index:50;background:#fff;border-bottom:1px solid var(--line);display:flex;gap:14px;align-items:center;padding:6px 16px;flex-wrap:wrap;font-size:13px}
+.toolbar .ttl{font-weight:600;font-size:13px}
+.toolbar .tbtn{padding:4px 10px}
+.toolbar h1{font-size:15px;margin:0 12px 0 0;font-weight:600}
+.seg{display:inline-flex;border:1px solid var(--ink);border-radius:6px;overflow:hidden}
+.seg button{border:0;background:#fff;padding:6px 14px}
+.seg button.on{background:var(--ink);color:#fff}
+.tbtn{border:1px solid var(--line);background:#fff;border-radius:6px;padding:6px 12px}
+.tbtn:hover{border-color:var(--ink)}
+.toggle{display:inline-flex;gap:6px;align-items:center;font-size:13px;color:var(--mid)}
+.spacer{flex:1}
+
+/* layout prototipo */
+.proto{padding:12px 16px 16px;margin:0 auto}
+.device{background:#fff;border:2px solid var(--ink);border-radius:10px;min-height:calc(100vh - 72px);position:relative;overflow:hidden;display:flex;flex-direction:column}
+.device-bar{height:26px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:6px;padding:0 10px}
+.device-bar i{width:9px;height:9px;border-radius:50%;border:1px solid var(--dark);display:inline-block}
+.device-bar span{margin-left:12px;font-size:11px;color:var(--mid)}
+.screen{flex:1;display:flex;flex-direction:column;position:relative}
+
+/* nav de la app */
+.nav{display:flex;align-items:center;gap:22px;padding:12px 22px;background:var(--fill);border-bottom:1px solid var(--line)}
+.logo{width:90px;height:30px;background:var(--dark);border-radius:3px;display:flex;align-items:center;justify-content:center;color:#fff;font-size:11px;letter-spacing:.05em}
+.nav a{font-size:13px;color:var(--ink);text-decoration:none;cursor:pointer;padding-bottom:2px}
+.nav a.cur{border-bottom:2px solid var(--ink)}
+.avatar{width:28px;height:28px;border-radius:50%;border:2px solid var(--ink);position:relative}
+.avatar:after{content:"";position:absolute;left:8px;top:4px;width:8px;height:8px;border-radius:50%;background:var(--ink)}
+
+.btn{border:1.5px solid var(--ink);background:#fff;padding:8px 16px;border-radius:4px}
+.btn.pri{background:var(--ink);color:#fff}
+.hbtn{height:38px;display:inline-flex;align-items:center;gap:6px;line-height:1}
+.btn.sm{padding:5px 10px;font-size:12px}
+.btn.ghost{border-color:transparent;text-decoration:underline;background:transparent}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.link{background:none;border:0;padding:0;text-decoration:underline;color:var(--ink)}
+
+.ph{background:var(--fill);border:1px solid var(--line);position:relative;overflow:hidden}
+.ph.x:before,.ph.x:after{content:"";position:absolute;left:0;top:0;width:141%;height:1px;background:var(--line);transform-origin:0 0}
+.ph.x:before{transform:rotate(atan2(1,1))}
+.lines span{display:block;height:7px;background:var(--fill2);margin:6px 0;border-radius:2px}
+
+.field{display:flex;flex-direction:column;gap:4px;margin-bottom:10px}
+.field label{font-size:11px;color:var(--mid)}
+.field input,.field textarea,.field select{border:1px solid var(--line);background:#fff;padding:7px 8px;border-radius:3px;width:100%}
+.field textarea{min-height:54px;resize:vertical}
+.field.err input{border:2px dashed var(--ink)}
+.errmsg{font-size:11px;font-weight:600}
+.errmsg:before{content:"⚠ "}
+
+.modal-back{position:absolute;inset:0;background:rgba(80,80,80,.55);display:flex;align-items:center;justify-content:center;z-index:5}
+.modal{background:#fff;border:1.5px solid var(--ink);border-radius:6px;width:400px;padding:22px;position:relative}
+.modal h3{margin:0 0 14px;font-weight:600}
+.modal .close{position:absolute;right:12px;top:10px;border:0;background:none;font-size:18px}
+.drop{border:2px dashed var(--dark);border-radius:6px;padding:26px;text-align:center;color:var(--mid)}
+.spinner{width:34px;height:34px;border:3px solid var(--fill2);border-top-color:var(--ink);border-radius:50%;animation:sp 1s linear infinite;margin:10px auto}
+@keyframes sp{to{transform:rotate(360deg)}}
+.bar{height:8px;background:var(--fill);border:1px solid var(--line);border-radius:4px;overflow:hidden}
+.bar div{height:100%;background:var(--dark);width:0;transition:width 1.5s linear}
+
+/* editor */
+.editor{display:grid;grid-template-columns:330px 1fr;gap:18px;padding:14px 22px;flex:1;min-height:0}
+.edhead{display:flex;align-items:center;gap:10px;padding:12px 22px 0}
+.edhead input{border:0;border-bottom:1px solid var(--ink);padding:3px 0;font-family:ui-monospace,monospace;font-size:13px;width:240px}
+.saveind{font-size:12px;color:var(--mid);display:inline-flex;gap:5px;align-items:center;min-width:100px}
+.acc{border:1px solid var(--line);margin-bottom:6px;border-radius:3px}
+.acc-h{display:flex;align-items:center;gap:8px;padding:10px 12px;background:var(--dark);color:#fff;cursor:pointer;user-select:none}
+.acc-h .t{flex:1;font-size:15px}
+.acc-h small{font-size:11px;opacity:.85}
+.acc-b{padding:12px;background:var(--n50)}
+.item{border:1px solid var(--line);background:#fff;padding:10px;margin-bottom:8px;border-radius:3px}
+.item.off{opacity:.45}
+.item-h{display:flex;gap:6px;align-items:center;margin-bottom:8px;font-size:12px}
+.item-h .grow{flex:1;font-weight:600}
+.ic{border:1px solid var(--line);background:#fff;width:24px;height:24px;border-radius:3px;line-height:1;padding:0}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.sidecol{overflow:auto;max-height:calc(100vh - 230px);padding-right:4px}
+.preview-wrap{background:var(--fill);border:1px solid var(--line);padding:18px;overflow:auto;max-height:calc(100vh - 230px);position:relative}
+.preview-wrap .tag{position:absolute;top:6px;right:10px;font-size:11px;color:var(--mid)}
+.paper{background:#fff;max-width:520px;margin:0 auto;padding:30px 34px;min-height:600px;box-shadow:0 0 0 1px var(--line);font-family:Georgia,serif;font-size:12px}
+.paper h2{text-align:center;margin:0;font-size:20px;font-weight:normal}
+.paper .sub{text-align:center;color:var(--mid);margin:2px 0}
+.paper .ct{text-align:center;font-size:11px;margin-bottom:12px}
+.paper h4{border-bottom:1px solid var(--ink);margin:14px 0 6px;font-size:12px;letter-spacing:.08em;text-transform:uppercase;font-weight:normal}
+.paper .ent{display:flex;justify-content:space-between}
+.paper .empty{color:#aaa;font-style:italic}
+.hint{font-size:11px;color:var(--mid);border-left:3px solid var(--line);padding:4px 8px;margin:4px 0 10px;background:#fff}
+/* plantillas */
+.acc-h.small{padding:7px 12px}
+.acc-h.small .t{font-size:13px}
+.tpl-list{max-height:250px;overflow-y:auto;background:var(--fill2);padding:10px;display:flex;flex-direction:column;gap:10px}
+.tpl-card{background:#fff;border:1.5px solid transparent;border-radius:3px;padding:8px 10px;cursor:pointer;text-align:left}
+.tpl-card:hover{border-color:var(--dark)}
+.tpl-card.on{border-color:var(--ink);box-shadow:0 0 0 2px var(--ink)}
+.tpl-card .tn{font-size:12px;display:flex;justify-content:space-between;margin-bottom:6px}
+.tpl-thumb{background:var(--n50);border:1px solid var(--line);height:96px;padding:8px 26px}
+.tpl-thumb span{display:block;height:5px;background:var(--fill2);margin:4px 0;border-radius:1px}
+.tpl-thumb .hd{height:8px;width:45%;background:var(--dark);margin:0 auto 4px}
+.tpl-thumb .rl{height:2px;background:var(--ink);margin-top:8px}
+.tpl-thumb.compacta{padding:5px 16px}.tpl-thumb.compacta span{height:3px;margin:3px 0}.tpl-thumb.compacta .rl{height:1px;margin-top:5px}
+.tpl-thumb.moderna .hd{margin:0 0 4px}.tpl-thumb.moderna .rl{height:5px;width:4px;display:inline-block;margin:6px 4px 0 0}
+.paper.tpl-compacta{padding:20px 24px;font-size:11px;line-height:1.3}
+.paper.tpl-compacta h2{font-size:17px}
+.paper.tpl-compacta h4{margin:9px 0 4px;font-size:11px}
+.paper.tpl-moderna{font-family:system-ui,sans-serif}
+.paper.tpl-moderna h2,.paper.tpl-moderna .sub,.paper.tpl-moderna .ct{text-align:left}
+.paper.tpl-moderna h4{border-bottom:0;border-left:4px solid var(--ink);padding:2px 0 2px 7px;background:var(--fill);font-weight:600}
+/* foto */
+.photo-row{display:flex;gap:12px;align-items:center;margin-bottom:12px}
+.photo-box{width:64px;height:64px;border-radius:50%;border:1.5px dashed var(--dark);background:var(--fill);display:flex;align-items:center;justify-content:center;font-size:11px;color:var(--mid);overflow:hidden;flex:none;background-size:cover;background-position:center}
+.photo-box.has{border-style:solid;border-color:var(--ink)}
+.paper .cv-head{position:relative;min-height:0}
+.paper .cv-head.wp{min-height:78px;padding:0 84px}
+.paper .cv-photo{position:absolute;left:0;top:0;width:72px;height:72px;border-radius:50%;border:1px solid var(--line);background:var(--fill) center/cover;display:flex;align-items:center;justify-content:center;font-family:system-ui;font-size:10px;color:var(--mid)}
+.paper.tpl-compacta .cv-head.wp{min-height:60px;padding:0 66px}
+.paper.tpl-compacta .cv-photo{width:56px;height:56px}
+.paper.tpl-moderna .cv-head.wp{padding:0 0 0 84px}
+.paper.tpl-moderna .cv-photo{border-radius:4px}
+/* sección personalizada */
+.add-sec{width:100%;display:flex;align-items:center;gap:10px;padding:12px;background:var(--dark);color:#fff;border:0;border-radius:3px;font-size:15px;margin-top:2px}
+.add-sec:hover{background:#777}
+.add-sec b{font-size:20px;font-weight:400;line-height:1}
+.cfield{display:grid;grid-template-columns:1fr auto;gap:6px;align-items:start;border:1px solid var(--line);background:#fff;padding:8px;margin-bottom:8px;border-radius:3px}
+.cfield .field{margin-bottom:6px}
+.cfield .btns{display:flex;flex-direction:column;gap:4px;padding-top:16px}
+
+/* toast */
+.toast{position:absolute;bottom:18px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:9px 16px;border-radius:4px;font-size:13px;z-index:20;display:flex;gap:16px;align-items:center;white-space:nowrap}
+.toast button{background:none;border:0;color:#fff;font-weight:700;text-decoration:underline;padding:0}
+/* Mis CVs: card, menú ⋮, papelera */
+.cvcard{border:1px solid var(--line);border-radius:4px;background:#fff}
+.cvcard .ph{border:0;border-bottom:1px solid var(--line);border-radius:4px 4px 0 0;cursor:pointer}
+.cvcard .ph:hover{background:#f0f0f0!important}
+.kebab{border:1px solid transparent;background:none;width:28px;height:28px;border-radius:50%;font-size:18px;line-height:1;padding:0}
+.kebab:hover,.kebab.on{border-color:var(--line);background:var(--fill)}
+.menu{position:absolute;right:0;top:32px;z-index:6;background:#fff;border:1.5px solid var(--ink);border-radius:4px;min-width:220px;padding:4px 0;box-shadow:0 4px 10px rgba(0,0,0,.12)}
+.menu button{display:block;width:100%;text-align:left;border:0;background:none;padding:8px 14px;font-size:13px}
+.menu button:hover{background:var(--fill)}
+.menu hr{border:0;border-top:1px solid var(--line);margin:4px 0}
+.menu .danger{font-weight:600}
+.trash-row{display:flex;align-items:center;gap:14px;border:1px solid var(--line);border-radius:4px;padding:10px 14px;margin-bottom:10px;background:#fff}
+.trash-row .ph{width:44px;height:56px;flex:none;background:var(--n50)}
+
+
+
+/* =========================================================
+   Tema uply (style guide): crema + tinta, Fraunces para títulos,
+   Source Sans 3 para la interfaz, azul 600 como único color de acción,
+   arena para ayuda, espaciado en múltiplos de 8, controles de 44 px.
+   ========================================================= */
+body{font:16px/1.5 var(--sans);background:var(--n200);color:var(--ink)}
+input,textarea,select,button{font-family:var(--sans)}
+.h,.modal h3{font-family:var(--serif);font-weight:600;letter-spacing:-.02em;line-height:1.15;font-variation-settings:"opsz" 72}
+:focus-visible{outline:3px solid var(--b600);outline-offset:3px}
+
+/* barra del prototipo (fuera de la app) */
+.toolbar{background:var(--n900);color:var(--n100);border-bottom:0;gap:16px;padding:8px 16px;font-size:14px}
+.toolbar .ttl{font-weight:600;font-size:14px}
+.toolbar .toggle{color:var(--n200);font-size:14px}
+.toolbar .toggle input{accent-color:var(--b400);width:16px;height:16px}
+.toolbar .tbtn{background:transparent;color:var(--n100);border:1px solid var(--n500);border-radius:8px;padding:4px 12px;font-weight:600}
+.toolbar .tbtn:hover{border-color:var(--n100)}
+
+/* marco del navegador */
+.proto{padding:16px}
+.device{border:1px solid var(--n300);border-radius:16px;box-shadow:0 20px 40px -28px rgba(31,27,22,.45);background:var(--n100);min-height:calc(100vh - 80px)}
+.device-bar{height:32px;background:var(--n0);border-bottom:1px solid var(--line);padding:0 16px;gap:8px}
+.device-bar i{border-color:var(--n300);background:var(--n100)}
+.device-bar span{font-size:12px;color:var(--n500)}
+.screen{background:var(--n100);font-size:16px}
+#screen .mono{font-family:var(--sans)}
+
+/* navegación */
+.nav{background:var(--n0);border-bottom:1px solid var(--line);padding:8px 24px;gap:8px}
+.logo{width:auto;height:auto;background:none;color:var(--b600);font-family:var(--serif);font-weight:700;font-size:28px;letter-spacing:-.03em;line-height:1;margin-right:16px}
+.nav a{color:var(--mid);font-weight:600;font-size:16px;padding:8px 12px;border-radius:8px;min-height:44px;display:inline-flex;align-items:center}
+.nav a:hover{color:var(--b700);background:var(--b50)}
+.nav a.cur{color:var(--b800);background:var(--b100);border-bottom:0;box-shadow:inset 0 -3px 0 var(--b600)}
+.avatar{width:36px;height:36px;border:2px solid var(--b600);background:var(--b50);margin-left:8px}
+.avatar:after{left:11px;top:6px;width:10px;height:10px;background:var(--b600)}
+
+/* botones */
+.btn{font:600 16px/1 var(--sans);min-height:44px;padding:0 20px;border-radius:10px;border:2px solid var(--b600);background:var(--n0);color:var(--b700);display:inline-flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap}
+.btn:hover{background:var(--b50)}
+.btn:active{background:var(--b100)}
+.btn.pri{background:var(--b600);border-color:var(--b600);color:#fff}
+.btn.pri:hover{background:var(--b700);border-color:var(--b700)}
+.btn.pri:active{background:var(--b900);border-color:var(--b900)}
+.btn.sm{padding:0 16px;font-size:15px}
+.btn.ghost{border-color:transparent;background:transparent;color:var(--b700);text-decoration:underline;text-underline-offset:3px;padding:0 8px}
+.btn.ghost:hover{background:var(--b50)}
+.btn.danger{background:var(--errbg);color:var(--err);border-color:var(--err)}
+.btn.danger:hover{background:#FDE3E3}
+.btn:disabled,.btn[disabled]{background:var(--n200);color:var(--n500);border-color:var(--n200);opacity:1}
+.hbtn{height:auto}
+.link{color:var(--b700);font-weight:600;text-underline-offset:3px}
+.link:hover{color:var(--b900)}
+
+/* marcadores de imagen del wireframe */
+.ph{background:var(--n0);border:1px solid var(--line);border-radius:12px}
+.ph.x:before,.ph.x:after{background:var(--n300)}
+.lines span{background:var(--n200)}
+
+/* campos */
+.field{gap:8px;margin-bottom:16px}
+.field label{font-size:14px;font-weight:500;color:var(--ink)}
+.field input,.field textarea,.field select{font:16px/1.3 var(--sans);min-height:44px;padding:8px 12px;border:1.5px solid var(--n500);border-radius:8px;background:var(--n0);color:var(--ink)}
+.field textarea{min-height:88px}
+.field input::placeholder,.field textarea::placeholder{color:var(--n500)}
+.field input:focus,.field textarea:focus,.field select:focus{outline:3px solid var(--b200);outline-offset:0;border-color:var(--b600)}
+.field.err input{border:2px solid var(--err)}
+.errmsg{font-size:14px;font-weight:500;color:var(--err)}
+.errmsg:before{content:"⊗ "}
+
+/* modales */
+.modal-back{background:rgba(31,27,22,.45)}
+.modal{background:var(--n0);border:1px solid var(--line);border-radius:16px;width:440px;padding:24px;box-shadow:0 20px 40px -20px rgba(31,27,22,.5)}
+.modal h3{font-size:24px;margin:0 0 16px;padding-right:32px}
+.modal .close{right:12px;top:12px;width:36px;height:36px;border-radius:8px;color:var(--mid);font-size:22px}
+.modal .close:hover{background:var(--n100)}
+.modal.is-err h3{color:var(--err)}
+.drop{border:2px dashed var(--n400);background:var(--n50);border-radius:12px;padding:24px;color:var(--mid)}
+.spinner{border-color:var(--b100);border-top-color:var(--b600)}
+.bar{height:8px;background:var(--n100);border:0;border-radius:8px}
+.bar div{background:var(--b600);border-radius:8px}
+
+/* editor */
+.editor{grid-template-columns:360px 1fr;gap:24px;padding:16px 24px 24px}
+.edhead{gap:12px;padding:16px 24px 0}
+.edhead input{font:600 18px/1.3 var(--sans);border:0;border-bottom:1.5px solid var(--n300);background:transparent;padding:4px 0;width:280px}
+.edhead input:focus{outline:0;border-bottom-color:var(--b600)}
+.saveind{font-size:14px;font-weight:600;gap:8px;min-width:120px}
+.saveind .ok{color:var(--ok)}
+.saveind .loc{color:var(--mid)}
+.acc{background:var(--n0);border:1px solid var(--line);border-radius:12px;margin-bottom:8px;overflow:hidden}
+.acc-h{background:var(--n0);color:var(--ink);padding:12px 16px;gap:8px}
+.acc-h:hover{background:var(--n50)}
+.acc-h .t{font-size:16px;font-weight:600}
+.acc-h small{font-size:13px;color:var(--mid);opacity:1}
+.acc-h span:last-child{color:var(--b600)}
+.acc-h.small{padding:12px 16px}
+.acc-h.small .t{font-size:16px}
+.acc-b{background:var(--n50);border-top:1px solid var(--line);padding:16px}
+.item{background:var(--n0);border:1px solid var(--n300);border-radius:10px;padding:12px;margin-bottom:8px}
+.item-h{gap:8px;font-size:14px}
+.ic{width:32px;height:32px;border:1px solid var(--n300);border-radius:8px;background:var(--n0);color:var(--ink)}
+.ic:hover:not(:disabled){border-color:var(--b600);color:var(--b700);background:var(--b50)}
+.ic:disabled{opacity:.4}
+.row2{gap:8px}
+.sidecol{max-height:calc(100vh - 248px);padding-right:8px}
+.preview-wrap{background:var(--n200);border:1px solid var(--line);border-radius:12px;padding:24px;max-height:calc(100vh - 248px)}
+.preview-wrap .tag{top:8px;right:12px;font-size:13px;color:var(--n600)}
+.paper{box-shadow:0 2px 10px rgba(31,27,22,.08);border-radius:4px}
+.hint{font-size:14px;color:var(--sand900);background:var(--sand50);border-left:4px solid var(--sand);border-radius:0 8px 8px 0;padding:8px 12px;margin:8px 0 16px}
+.tpl-list{background:var(--n100);padding:12px;gap:8px;max-height:280px}
+.tpl-card{background:var(--n0);border:1.5px solid var(--n300);border-radius:10px;padding:8px 12px;font-family:var(--sans)}
+.tpl-card:hover{border-color:var(--b400)}
+.tpl-card.on{border:2px solid var(--b600);background:var(--b50);box-shadow:none}
+.tpl-card .tn{font-size:14px;font-weight:600}
+.tpl-card .tn span:last-child{color:var(--b700)}
+.tpl-thumb{background:var(--n0);border:1px solid var(--line);border-radius:4px}
+.tpl-thumb .hd,.tpl-thumb .rl{background:var(--n600)}
+.photo-box{background:var(--n100);border-color:var(--n400);font-size:12px}
+.photo-box.has{border-color:var(--b600)}
+.add-sec{background:var(--n0);color:var(--b700);border:2px dashed var(--b300);border-radius:12px;font-weight:600;font-size:16px;padding:12px 16px;min-height:48px}
+.add-sec:hover{background:var(--b50);border-color:var(--b600)}
+.cfield{background:var(--n0);border:1px solid var(--n300);border-radius:10px;padding:8px 12px;gap:8px}
+.lbl{font-size:14px;font-weight:600;color:var(--mid);margin:16px 0 8px}
+
+/* aviso flotante */
+.toast{background:var(--n900);border-radius:10px;padding:12px 16px;font-size:15px;bottom:24px}
+.toast button{font-weight:600}
+
+/* Mis CVs y Papelera */
+.cvcard{background:var(--n0);border:1px solid var(--n300);border-radius:12px;overflow:visible}
+.cvcard .ph{border-radius:12px 12px 0 0;background:var(--n50)!important}
+.cvcard .ph:hover{background:var(--b50)!important}
+.kebab{width:36px;height:36px;color:var(--mid)}
+.kebab:hover,.kebab.on{border-color:var(--n300);background:var(--n100)}
+.menu{border:1px solid var(--line);border-radius:10px;padding:8px 0;box-shadow:0 12px 28px -12px rgba(31,27,22,.35)}
+.menu button{font-size:15px;padding:8px 16px;min-height:40px}
+.menu button:hover{background:var(--b50)}
+.menu .danger{color:var(--err)}
+.menu .danger:hover{background:var(--errbg)}
+.trash-row{border:1px solid var(--line);border-radius:12px;padding:12px 16px;gap:16px}
+.trash-row .ph{border-radius:4px;background:var(--n50)}
+.succ{background:var(--okbg);border:2px solid var(--ok)!important;color:var(--ok)}
+.card-box{background:var(--n0);border:1px solid var(--line)!important;border-radius:16px!important;box-shadow:0 20px 40px -28px rgba(31,27,22,.45)}
+
+/* pantalla completa: la app ocupa todo, controles abajo */
+:root{--ctl:48px}
+body{background:var(--n100)}
+.toolbar{position:fixed;top:auto;bottom:0;left:0;right:0;height:var(--ctl);flex-wrap:nowrap;border-top:1px solid var(--n700)}
+.proto{padding:0;max-width:none}
+.device{border:0;border-radius:0;box-shadow:none;min-height:calc(100vh - var(--ctl));height:calc(100vh - var(--ctl));overflow:auto}
+.sidecol,.preview-wrap{max-height:calc(100vh - var(--ctl) - 160px)}
+/* ajustes */
+.tpl-thumb{overflow:hidden;font-size:0;line-height:0}
+.nav a.logo{padding:0;min-height:0;cursor:pointer;color:var(--b600);background:none;font-size:28px;font-weight:700}
+.nav a.logo:hover{color:var(--b800);background:none}
+.hidden{display:none!important}
+</style>
+</head>
+<body>
+
+
+
+<div id="protoView" class="proto">
+  <div class="device">
+    <div class="screen" id="screen"></div>
+  </div>
+</div>
+
+<div class="toolbar">
+  <span class="ttl">Controles del prototipo</span>
+  <span class="spacer"></span>
+  <label class="toggle"><input type="checkbox" id="tErr"> Simular error al subir CV</label>
+  <label class="toggle"><input type="checkbox" id="tLog"> Sesión iniciada</label>
+  <button class="tbtn" id="bBack">← Atrás</button>
+  <button class="tbtn" id="bReset">Reiniciar</button>
+  <button class="tbtn" id="bFull">⛶ Pantalla completa</button>
+</div>
+
+<script>
+/* ---------------- estado ---------------- */
+const blankData = () => ({
+  personal:{foto:'',nombre:'',titulo:'',correo:'',telefono:'',ubicacion:'',web:'',linkedin:'',github:'',resumen:''},
+  exp:[], edu:[], skills:{tecnicas:'',idiomas:'',certs:''}, proy:[], custom:[], tpl:'harvard',
+  hidden:{exp:false,edu:false,skills:false,proy:false}
+});
+const sampleData = () => ({
+  personal:{foto:'',nombre:'Lucía Gómez',titulo:'Desarrolladora Backend',correo:'lucia.gomez@mail.com',telefono:'+54 249 400 0000',ubicacion:'Tandil, Buenos Aires',web:'',linkedin:'linkedin.com/in/luciagomez',github:'github.com/lgomez',resumen:'Desarrolladora con 2 años de experiencia en APIs REST y bases de datos.'},
+  exp:[{id:1,a:'Empresa A',b:'Desarrolladora Backend Jr.',d:'03/2024',h:'Actual',t:'APIs en Node.js, PostgreSQL.',on:true},
+       {id:2,a:'Bar Centro',b:'Moza',d:'01/2022',h:'12/2023',t:'Atención al público.',on:true}],
+  edu:[{id:3,a:'UNICEN',b:'Ingeniería de Sistemas',d:'2020',h:'Actual',t:'',on:true}],
+  skills:{tecnicas:'Node.js, SQL, Docker, Git',idiomas:'Inglés B2',certs:''},
+  proy:[{id:4,a:'Armador de CVs',b:'Proyecto de cátedra',d:'2026',h:'2026',t:'Wireflow y prototipo.',on:true}],
+  custom:[], tpl:'harvard',
+  hidden:{exp:false,edu:false,skills:false,proy:false}
+});
+let S;
+function reset(){
+  S = {screen:'P1',hist:[],logged:document.getElementById('tLog').checked,simErr:document.getElementById('tErr').checked,
+       data:blankData(),cvName:'Mi CV',open:'personal',save:'saved',undo:[],emailErr:false,
+       exportErr:false,loginErr:'',savedToCloud:false,cvs:[],trash:[],lastDel:null,menu:null,confirmDel:null,confirmPurge:null,fileName:'',toast:''};
+  go('P1',true);
+}
+let uid=100;
+
+/* ---------------- navegación ---------------- */
+function go(id,noHist){
+  S.menu=null; S.confirmDel=null; S.confirmPurge=null;
+  if(!noHist && S.screen!==id) S.hist.push(S.screen);
+  S.screen=id; render();
+}
+function back(){ if(S.hist.length){S.screen=S.hist.pop();render();} }
+let timer=null;
+
+/* ---------------- piezas comunes ---------------- */
+function nav(cur){
+  if(S.logged) return `<div class="nav"><a class="logo" data-go="P1" title="Ir al inicio" role="link" tabindex="0">uply</a><span class="spacer" style="flex:1"></span>
+    <a class="${cur==='crear'?'cur':''}" data-go="P2">Crear CV</a><a class="${cur==='mis'?'cur':''}" data-go="P5">Mis CV</a>
+    <a data-act="miinfo">Mi información</a><div class="avatar" title="Mi perfil"></div></div>`;
+  return `<div class="nav"><a class="logo" data-go="P1" title="Ir al inicio" role="link" tabindex="0">uply</a><span style="flex:1"></span>
+    <button class="btn sm" data-act="toLogin">Iniciar sesión</button><button class="btn sm" data-act="toLogin">Registrarse</button></div>`;
+}
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+/* ---------------- pantallas ---------------- */
+const R = {};
+R.P1 = () => `${nav()}
+ <div style="flex:1;display:grid;grid-template-columns:1fr 1fr;gap:40px;padding:64px 64px;align-items:center">
+  <div>
+    <div class="h" style="font-size:42px;line-height:1.1;font-weight:600;margin-bottom:16px">Armá un CV distinto para cada postulación, sin empezar de cero.</div>
+    <div class="lines" style="width:80%"><span></span><span style="width:70%"></span></div>
+    <ul style="padding-left:16px;color:var(--mid);line-height:1.8;margin:16px 0 24px">
+      <li>Formato estándar tipo Harvard</li><li>Compatible con filtros ATS</li><li>Guardá una versión por postulación</li></ul>
+    <button class="btn pri" data-go="P2" style="font-size:16px;padding:16px 24px">Crear mi CV</button>
+    <div style="font-size:14px;color:var(--mid);margin-top:8px">No hace falta registrarse para probar.</div>
+  </div>
+  <div class="ph x" style="height:340px;border-radius:4px"></div>
+ </div>`;
+
+R.P2 = () => `${nav('crear')}
+ <div style="padding:40px 64px;flex:1">
+  <div class="h" style="font-size:26px;font-weight:600;margin-bottom:4px">¿Cómo querés empezar?</div>
+  <div style="color:var(--mid);margin-bottom:24px">Después vas a poder editar todo igual.</div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:32px">
+   ${card('Desde cero','Completá tus datos sección por sección, con ayudas en cada campo.','cero')}
+   ${card('A partir de existente','Subí tu CV actual (PDF o Word) y cargamos los datos por vos.','exist')}
+  </div>
+ </div>
+ ${S.modal||''}`;
+function card(t,d,k){return `<div class="ph" style="min-height:192px;padding:24px;display:flex;flex-direction:column;background:var(--n0);border:1.5px solid var(--n300)">
+  <div class="h" style="font-size:24px;margin-bottom:8px">${t}</div><div style="color:var(--mid);max-width:300px">${d}</div>
+  <div style="margin-top:auto;text-align:right"><button class="btn pri" data-act="start-${k}">Empezar</button></div></div>`}
+
+function modalWrap(inner){return `<div class="modal-back"><div class="modal${inner.startsWith('<!--err-->')?' is-err':''}">${inner}</div></div>`}
+R.S1 = () => { S.modal = modalWrap(`<button class="close" data-go="P2" title="Cerrar">×</button><h3>Subí tu CV</h3>
+  <div class="drop" id="drop"><div style="font-size:26px">⬆</div>Soltalo acá<br>o<br>
+   <label class="btn sm" style="margin-top:8px">Seleccionar archivo<input type="file" id="file" accept=".pdf,.doc,.docx" hidden></label></div>
+  <div style="font-size:14px;color:var(--mid);margin-top:8px">PDF o DOCX · hasta 5 MB</div>
+  <div style="margin-top:8px"><button class="link" data-act="sample" style="font-size:14px">Usar archivo de ejemplo</button></div>`);
+  const h=R.P2(); S.modal=null; return h; };
+R.S2 = () => { S.modal = modalWrap(`<h3>Subí tu CV</h3>
+  <div style="text-align:center"><div class="spinner"></div>
+  <div class="mono" style="font-size:14px">${esc(S.fileName)}</div>
+  <div style="margin:8px 0 8px" id="stepTxt">Subiendo tu CV…</div>
+  <div class="bar"><div id="prog"></div></div>
+  <div style="font-size:13px;color:var(--mid);margin-top:8px">Esto tarda unos segundos.</div></div>`);
+  const h=R.P2(); S.modal=null; return h; };
+R.S3 = () => { S.modal = modalWrap(`<!--err--><button class="close" data-go="P2" title="Cerrar">×</button><h3>⚠ No pudimos leer tu CV</h3>
+  <p style="margin:0 0 8px">El archivo <span class="mono">${esc(S.fileName)}</span> parece ser una imagen escaneada, así que no encontramos texto para extraer.</p>
+  <p style="margin:0 0 16px;color:var(--mid);font-size:13px">Probá con un PDF exportado desde Word o Google Docs.</p>
+  <div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn" data-act="manual">Cargar mis datos a mano</button><button class="btn pri" data-go="S1">Reintentar</button></div>`);
+  const h=R.P2(); S.modal=null; return h; };
+
+/* editor */
+function saveInd(){
+  if(S.save==='saving') return `<span class="spinner" style="width:12px;height:12px;border-width:2px;margin:0"></span> Guardando…`;
+  if(S.save==='local') return `<span class="loc">○ Guardado en este navegador</span>`;
+  return `<span class="ok">✓ ${S.logged?'Guardado en Mis CVs':'Guardado'}</span>`;
+}
+const TPLS=[['harvard','Harvard (estándar)','Clásica, centrada. La más segura para ATS.'],['compacta','Harvard compacta','Menos espacio: entra más en una página.'],['moderna','Moderna','Alineada a la izquierda, títulos destacados.']];
+const tplName=k=>(TPLS.find(t=>t[0]===k)||TPLS[0])[1];
+function paperCls(){return 'paper tpl-'+(S.data.tpl||'harvard')}
+function tplAcc(){
+  const open=S.open==='tpl', cur=S.data.tpl||'harvard';
+  const list=TPLS.map(([k,n,desc])=>`<button class="tpl-card ${k===cur?'on':''}" data-tpl="${k}">
+    <div class="tn"><span class="mono">${n}</span><span>${k===cur?'✓ En uso':''}</span></div>
+    <div class="tpl-thumb ${k}"><div class="hd"></div><span style="width:60%;${k==='moderna'?'':'margin:0 auto 4px'}"></span><div class="rl"></div><span></span><span style="width:80%"></span><div class="rl"></div><span></span><span style="width:70%"></span></div>
+    <div style="font-size:13px;color:var(--mid);margin-top:4px">${desc}</div></button>`).join('');
+  return `<div class="acc"><div class="acc-h small" data-open="tpl"><span class="t">Plantilla</span><small>${tplName(cur)}</small><span>${open?'▲':'▼'}</span></div>${open?`<div class="tpl-list">${list}</div>`:''}</div>`;
+}
+function customAcc(c,i){
+  const k='c'+c.id, open=S.open===k;
+  let body='';
+  if(open){
+    body=`<div class="field"><label>Nombre de la sección *</label><input data-f="custom.${i}.title" data-ctitle="${i}" value="${esc(c.title)}" placeholder="ej: Voluntariado, Publicaciones, Premios"></div>
+     <label style="display:flex;gap:8px;align-items:center;font-size:14px;margin-bottom:8px"><input type="checkbox" data-chide="${i}" ${c.hidden?'checked':''}> Ocultar esta sección en el CV</label>
+     <div class="lbl" style="margin-top:0">Campos</div>
+     ${c.fields.length?'':'<div class="hint">Agregá los campos que necesites: cada uno tiene un nombre y un contenido.</div>'}
+     ${c.fields.map((f,j)=>`<div class="cfield"><div>
+        <div class="field"><label>Nombre del campo</label><input data-f="custom.${i}.fields.${j}.label" value="${esc(f.label)}" placeholder="ej: Organización"></div>
+        <div class="field" style="margin:0"><label>Contenido</label><textarea data-f="custom.${i}.fields.${j}.value" placeholder="ej: Cruz Roja · 2023">${esc(f.value)}</textarea></div></div>
+       <div class="btns"><button class="ic" data-mvf="${i}.${j}.-1" title="Subir" ${j?'':'disabled'}>↑</button><button class="ic" data-mvf="${i}.${j}.1" title="Bajar" ${j<c.fields.length-1?'':'disabled'}>↓</button><button class="ic" data-delf="${i}.${j}" title="Eliminar campo">×</button></div></div>`).join('')}
+     <div style="display:flex;gap:8px;align-items:center;justify-content:space-between"><button class="btn sm" data-addf="${i}">+ Añadir campo</button><button class="link" style="font-size:14px" data-delsec="${i}">Eliminar sección</button></div>`;
+  }
+  const count=c.hidden?'sección oculta':`${c.fields.length} campo${c.fields.length===1?'':'s'}`;
+  return `<div class="acc"><div class="acc-h" data-open="${k}"><span class="t" id="ct${i}">${esc(c.title)||'(sin nombre)'}</span><small>${count} · personalizada</small><span>${open?'▲':'▼'}</span></div>${open?`<div class="acc-b">${body}</div>`:''}</div>`;
+}
+const SECS=[['personal','Datos personales'],['exp','Experiencia'],['edu','Educación'],['skills','Habilidades'],['proy','Proyectos']];
+const ITEMLBL={exp:['Empresa / Organización','Cargo','Responsabilidades y logros'],edu:['Institución','Título','Descripción / logros'],proy:['Nombre del proyecto','Rol','Descripción']};
+R.P3 = () => `${nav('crear')}
+ <div class="edhead">
+  <button class="btn sm ghost" data-act="home">← Volver</button>
+  <input id="cvName" value="${esc(S.cvName)}" title="Nombre de esta versión">
+  <span style="flex:1"></span>
+  <span class="saveind" id="saveInd">${saveInd()}</span>
+  <button class="btn sm" data-act="undo" ${S.undo.length?'':'disabled'} id="undoBtn">↶ Deshacer</button>
+  <button class="btn sm pri" data-go="P4">Exportar PDF</button>
+ </div>
+ ${S.fromImport?`<div class="hint" style="margin:8px 24px 0">Cargamos los datos de tu CV. Revisalos: algunos campos pueden haber quedado incompletos.</div>`:''}
+ <div class="editor">
+  <div class="sidecol">${tplAcc()}${SECS.map(([k,t])=>acc(k,t)).join('')}${(S.data.custom||[]).map(customAcc).join('')}
+   <button class="add-sec" data-addsec="1"><b>+</b> Añadir sección</button></div>
+  <div class="preview-wrap"><span class="tag" id="tplTag">Vista previa · ${tplName(S.data.tpl)}</span><div class="${paperCls()}" id="preview">${preview()}</div></div>
+ </div>`;
+function acc(k,t){
+  const open=S.open===k, d=S.data;
+  let count='';
+  if(Array.isArray(d[k])) count=`${d[k].filter(i=>i.on).length}/${d[k].length} incluidas`;
+  if(k!=='personal' && d.hidden[k]) count='sección oculta';
+  let body='';
+  if(open){
+    if(k==='personal'){
+      const f=[['nombre','Nombre completo'],['titulo','Título profesional'],['correo','Correo electrónico'],['telefono','Teléfono'],['ubicacion','Ubicación'],['web','Sitio web'],['linkedin','LinkedIn'],['github','GitHub']];
+      const foto=d.personal.foto, bg=foto&&foto!=='ejemplo'?`style="background-image:url('${foto}')"`:'';
+      body=`<div class="field"><label>Foto (opcional)</label></div>
+        <div class="photo-row"><div class="photo-box ${foto?'has':''}" ${bg}>${foto==='ejemplo'?'FOTO':foto?'':'Sin foto'}</div>
+         <div style="display:flex;flex-direction:column;gap:8px;align-items:flex-start">
+          <label class="btn sm" style="cursor:pointer">${foto?'Cambiar foto':'Subir foto'}<input type="file" id="photoFile" accept="image/*" hidden></label>
+          ${foto?'<button class="link" style="font-size:14px" data-act="photoDel">Quitar foto</button>':'<button class="link" style="font-size:14px" data-act="photoSample">Usar foto de ejemplo</button>'}</div></div>
+        <div class="hint">JPG o PNG, cuadrada. Es opcional: muchas ofertas y filtros ATS prefieren CVs sin foto.</div>`+
+        f.map(([n,l])=>`<div class="field ${n==='correo'&&S.emailErr?'err':''}"><label>${l}</label><input data-f="personal.${n}" value="${esc(d.personal[n])}" ${n==='correo'?'type="email" data-email':''}>
+        ${n==='correo'&&S.emailErr?'<span class="errmsg">El correo no tiene un formato válido (ej: nombre@mail.com)</span>':''}</div>`).join('')+
+        `<div class="field"><label>Resumen profesional</label><textarea data-f="personal.resumen">${esc(d.personal.resumen)}</textarea></div>
+         <div class="hint">Ayuda: 2–3 líneas con tu perfil y lo que buscás. Este dato casi no cambia entre versiones.</div>`;
+    } else if(k==='skills'){
+      body=hideToggle(k)+[['tecnicas','Habilidades técnicas'],['idiomas','Idiomas'],['certs','Certificaciones y licencias']].map(([n,l])=>`<div class="field"><label>${l}</label><input data-f="skills.${n}" value="${esc(d.skills[n])}"></div>`).join('')+
+        `<div class="hint">Separá con comas. Priorizá las que pide la oferta.</div>`;
+    } else {
+      const L=ITEMLBL[k];
+      body=hideToggle(k)+(d[k].length?'':`<div class="hint">Todavía no agregaste ninguna. Podés agregar varias y elegir cuáles incluir en cada versión.</div>`)+
+      d[k].map((it,i)=>`<div class="item ${it.on?'':'off'}">
+        <div class="item-h"><input type="checkbox" data-tog="${k}.${i}" ${it.on?'checked':''} title="Incluir en esta versión">
+         <span class="grow">${esc(it.a)||'(sin nombre)'}</span>
+         <button class="ic" data-mv="${k}.${i}.-1" title="Subir" ${i?'':'disabled'}>↑</button>
+         <button class="ic" data-mv="${k}.${i}.1" title="Bajar" ${i<d[k].length-1?'':'disabled'}>↓</button>
+         <button class="ic" data-del="${k}.${i}" title="Eliminar">×</button></div>
+        <div class="field"><label>${L[0]}</label><input data-f="${k}.${i}.a" value="${esc(it.a)}"></div>
+        <div class="field"><label>${L[1]}</label><input data-f="${k}.${i}.b" value="${esc(it.b)}"></div>
+        <div class="row2"><div class="field"><label>Inicio</label><input data-f="${k}.${i}.d" value="${esc(it.d)}" placeholder="mm/aaaa"></div>
+        <div class="field"><label>Finalización</label><input data-f="${k}.${i}.h" value="${esc(it.h)}" placeholder="mm/aaaa o Actual"></div></div>
+        <div class="field"><label>${L[2]}</label><textarea data-f="${k}.${i}.t">${esc(it.t)}</textarea></div></div>`).join('')+
+      `<div style="display:flex;gap:8px;align-items:center"><button class="btn sm" data-add="${k}">+ Añadir ${t.toLowerCase()==='experiencia'?'experiencia':t.toLowerCase()==='educación'?'educación':'proyecto'}</button>
+       ${d[k].length>1?`<button class="link" style="font-size:14px" data-sort="${k}">Ordenar por fecha</button>`:''}</div>`;
+    }
+  }
+  return `<div class="acc"><div class="acc-h" data-open="${k}"><span class="t">${t}</span><small>${count}</small><span>${open?'▲':'▼'}</span></div>${open?`<div class="acc-b">${body}</div>`:''}</div>`;
+}
+function hideToggle(k){return `<label style="display:flex;gap:8px;align-items:center;font-size:14px;margin-bottom:8px"><input type="checkbox" data-hide="${k}" ${S.data.hidden[k]?'checked':''}> Ocultar esta sección en el CV</label>`}
+function preview(){
+  const d=S.data,p=d.personal; const ph=(v,t)=>v?esc(v):`<span class="empty">${t}</span>`;
+  const contact=[p.correo,p.telefono,p.ubicacion,p.linkedin,p.github,p.web].filter(Boolean).map(esc).join(' · ');
+  const photo=p.foto?`<div class="cv-photo" ${p.foto!=='ejemplo'?`style="background-image:url('${p.foto}')"`:''}>${p.foto==='ejemplo'?'FOTO':''}</div>`:'';
+  let h=`<div class="cv-head ${photo?'wp':''}">${photo}<h2>${ph(p.nombre,'Nombre completo')}</h2><div class="sub">${ph(p.titulo,'Título profesional')}</div>
+   <div class="ct">${contact||'<span class="empty">correo · teléfono · ubicación</span>'}</div></div>
+   ${p.resumen?`<div>${esc(p.resumen)}</div>`:''}`;
+  const block=(k,title)=>{ if(d.hidden[k])return ''; const its=d[k].filter(i=>i.on);
+    return `<h4>${title}</h4>`+(its.length?its.map(i=>`<div style="margin-bottom:8px"><div class="ent"><b>${esc(i.a)||'—'}</b><span>${esc(i.d)}${i.h?' – '+esc(i.h):''}</span></div><i>${esc(i.b)}</i>${i.t?`<div>${esc(i.t)}</div>`:''}</div>`).join(''):`<div class="empty">Sin elementos</div>`)};
+  h+=block('exp','Experiencia')+block('edu','Educación');
+  if(!d.hidden.skills){const s=d.skills; h+=`<h4>Habilidades</h4>`+((s.tecnicas||s.idiomas||s.certs)?
+    `${s.tecnicas?`<div><b>Técnicas:</b> ${esc(s.tecnicas)}</div>`:''}${s.idiomas?`<div><b>Idiomas:</b> ${esc(s.idiomas)}</div>`:''}${s.certs?`<div><b>Certificaciones:</b> ${esc(s.certs)}</div>`:''}`:`<div class="empty">Sin elementos</div>`);}
+  h+=block('proy','Proyectos');
+  (d.custom||[]).forEach(c=>{ if(c.hidden) return; const fs=c.fields.filter(f=>f.label||f.value);
+    h+=`<h4>${esc(c.title)||'<span class="empty">Sección sin nombre</span>'}</h4>`+(fs.length?fs.map(f=>`<div style="margin-bottom:4px">${f.label?`<b>${esc(f.label)}:</b> `:''}${esc(f.value)}</div>`).join(''):`<div class="empty">Sin campos</div>`); });
+  return h;
+}
+
+R.P4 = () => { const d=S.data; const sum=SECS.slice(1).map(([k,t])=>{
+    if(d.hidden[k]) return `<li>☐ ${t} <span style="color:var(--mid)">— oculta</span></li>`;
+    if(k==='skills') return `<li>☑ ${t}</li>`;
+    return `<li>☑ ${t} <span style="color:var(--mid)">— ${d[k].filter(i=>i.on).length} de ${d[k].length}</span></li>`}).join('')
+   +(d.custom||[]).map(c=>c.hidden?`<li>☐ ${esc(c.title)||'(sin nombre)'} <span style="color:var(--mid)">— oculta</span></li>`:`<li>☑ ${esc(c.title)||'(sin nombre)'} <span style="color:var(--mid)">— personalizada</span></li>`).join('');
+ return `${nav('crear')}
+ <div style="display:grid;grid-template-columns:1fr 340px;gap:32px;padding:24px 40px;flex:1">
+  <div class="preview-wrap" style="max-height:580px"><span class="tag">Así se va a ver tu PDF</span><div class="${paperCls()}">${preview()}</div></div>
+  <div>
+   <div class="h" style="font-size:20px;font-weight:600;margin-bottom:16px">Revisar y exportar</div>
+   <div class="field ${S.exportErr?'err':''}"><label>Nombre de esta versión *</label><input id="expName" value="${esc(S.cvName)}" placeholder="ej: CV – Backend Empresa X">
+    ${S.exportErr?'<span class="errmsg">Poné un nombre para identificar esta versión en Mis CVs</span>':''}</div>
+   <div class="field"><label>Plantilla</label><select id="tplSel">${TPLS.map(([k,n])=>`<option value="${k}" ${k===(d.tpl||'harvard')?'selected':''}>${n}</option>`).join('')}</select></div>
+   <div class="lbl">Secciones incluidas</div>
+   <ul style="list-style:none;padding:0;margin:0 0 16px;line-height:1.8">${sum}</ul>
+   <div class="hint">✓ Texto seleccionable compatible con filtros ATS<br>✓ Correo y enlaces clickeables en el PDF</div>
+   ${S.logged?'':'<div style="font-size:14px;color:var(--mid);margin-bottom:8px">Para guardar esta versión en Mis CVs te vamos a pedir iniciar sesión.</div>'}
+   <div style="display:flex;gap:8px"><button class="btn" data-go="P3">Volver a editar</button><button class="btn pri" data-act="export">Descargar PDF</button></div>
+  </div></div>`};
+
+R.S5 = () => `${nav()}
+ <div style="flex:1;display:flex;align-items:center;justify-content:center">
+  <div class="card-box" style="width:400px;padding:32px">
+   <div class="h" style="font-size:20px;font-weight:600">Iniciá sesión para guardar</div>
+   <div style="color:var(--mid);font-size:15px;margin:8px 0 24px">${S.pendingExport?'Así guardamos <b>'+esc(S.cvName)+'</b> en Mis CVs y podés editarlo desde cualquier dispositivo.':'Accedé a tus versiones guardadas.'}</div>
+   ${S.loginErr?`<div class="errmsg" style="margin-bottom:8px">${S.loginErr}</div>`:''}
+   <div class="field ${S.loginErr?'err':''}"><label>Correo electrónico</label><input id="lgMail" placeholder="nombre@mail.com"></div>
+   <div class="field ${S.loginErr?'err':''}"><label>Contraseña</label><input id="lgPass" type="password"></div>
+   <button class="btn pri" style="width:100%;margin-top:8px" data-act="login">Iniciar sesión</button>
+   <div style="text-align:center;margin-top:16px;font-size:13px">¿No tenés cuenta? <button class="link" data-act="login">Registrarse</button></div>
+   ${S.pendingExport?`<hr style="border:0;border-top:1px dashed var(--line);margin:16px 0"><div style="text-align:center"><button class="link" data-act="noSave">Descargar sin guardar</button></div>`:''}
+  </div></div>`;
+
+R.S6 = () => `${nav()}
+ <div style="flex:1;display:flex;align-items:center;justify-content:center;flex-direction:column;text-align:center;padding:32px">
+  <div class="succ" style="width:64px;height:64px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:30px">✓</div>
+  <div class="h" style="font-size:26px;font-weight:600;margin:16px 0 8px">Tu CV se descargó</div>
+  <div class="mono" style="font-size:13px">${esc(S.cvName)}.pdf</div>
+  <div style="color:var(--mid);margin:8px 0 24px;max-width:420px">${S.savedToCloud?'También quedó guardado en <b>Mis CVs</b>. Podés duplicarlo para adaptarlo a otra postulación.':'No se guardó en tu cuenta. Si cerrás la página, los cambios solo quedan en este navegador.'}</div>
+  <div style="display:flex;gap:8px">
+   <button class="btn" data-act="newVersion">Crear otra versión</button>
+   ${S.savedToCloud?'<button class="btn pri" data-go="P5">Ir a Mis CVs</button>':'<button class="btn pri" data-act="toLogin">Iniciar sesión y guardar</button>'}
+  </div></div>`;
+
+const trashBtn=()=>`<button class="btn hbtn" data-go="S9">🗑 Papelera${S.trash.length?` (${S.trash.length})`:''}</button>`;
+R.P5 = () => { if(!S.cvs.length) return R.S7();
+ const del=S.confirmDel!=null?S.cvs[S.confirmDel]:null;
+ return `${nav('mis')}
+ <div style="padding:32px 40px;flex:1">
+  <div style="display:flex;align-items:center;gap:8px;margin-bottom:16px"><div class="h" style="font-size:26px;font-weight:600;flex:1">Mis CVs</div>${trashBtn()}<button class="btn pri hbtn" data-go="P2">+ Crear nuevo CV</button></div>
+  <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:16px">
+   ${S.cvs.map((c,i)=>`<div class="cvcard">
+     <div class="ph" data-edit="${i}" title="Abrir en el editor" style="height:150px;padding:16px 24px;background:var(--n50)"><div class="lines"><span style="width:50%;margin:0 auto 8px"></span><span></span><span></span><span style="width:70%"></span><span></span><span></span></div></div>
+     <div style="padding:8px;display:flex;gap:8px;align-items:flex-start">
+      <div style="flex:1;min-width:0"><div class="mono" style="font-size:14px;font-weight:600">${esc(c.name)}</div><div style="font-size:13px;color:var(--mid)">Editado hoy</div></div>
+      <div style="position:relative"><button class="kebab ${S.menu===i?'on':''}" data-menu="${i}" title="Más opciones" aria-label="Más opciones">⋮</button>
+       ${S.menu===i?`<div class="menu" data-inmenu="1">
+        <button data-edit="${i}">✎ Editar</button>
+        <button data-dup="${i}">⧉ Duplicar para otra postulación</button>
+        <button data-act="dl">↓ Descargar PDF</button><hr>
+        <button class="danger" data-askdel="${i}">🗑 Eliminar</button></div>`:''}</div>
+     </div></div>`).join('')}
+  </div></div>
+  ${del?modalWrap(`<button class="close" data-act="delNo" title="Cerrar">×</button><h3>¿Eliminar este CV?</h3>
+   <p style="margin:0 0 8px">Vas a eliminar <b class="mono">${esc(del.name)}</b>.</p>
+   <p style="margin:0 0 16px;color:var(--mid);font-size:13px">Se mueve a la <b>Papelera</b> y lo podés recuperar durante <b>30 días</b>. Después se borra definitivamente.</p>
+   <div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn" data-act="delNo">Cancelar</button><button class="btn danger" data-act="delYes">Eliminar</button></div>`):''}`};
+R.S9 = () => { const pur=S.confirmPurge!=null?S.trash[S.confirmPurge]:null;
+ return `${nav('mis')}
+ <div style="padding:32px 40px;flex:1">
+  <button class="btn sm ghost" data-go="P5" style="padding-left:0">← Volver a Mis CVs</button>
+  <div class="h" style="font-size:26px;font-weight:600;margin:8px 0 4px">Papelera</div>
+  <div class="hint" style="width:max-content;max-width:100%">Los CVs eliminados se guardan acá durante 30 días. Pasado ese plazo se borran definitivamente.</div>
+  ${S.trash.length?S.trash.map((c,i)=>`<div class="trash-row"><div class="ph"></div>
+    <div style="flex:1"><div class="mono" style="font-size:14px;font-weight:600">${esc(c.name)}</div><div style="font-size:13px;color:var(--mid)">Eliminado ${c.days===30?'hoy':'hace '+(30-c.days)+' días'} · se borra en ${c.days} días</div></div>
+    <button class="btn sm pri" data-restore="${i}">↺ Restaurar</button><button class="btn sm ghost" data-purge="${i}">Eliminar definitivamente</button></div>`).join('')
+   :`<div style="text-align:center;color:var(--mid);padding:48px 0"><div class="ph" style="width:70px;height:86px;border-style:dashed;background:var(--n50);margin:0 auto 16px"></div>La papelera está vacía.</div>`}
+ </div>
+ ${pur?modalWrap(`<button class="close" data-act="purgeNo" title="Cerrar">×</button><h3>⚠ ¿Eliminar definitivamente?</h3>
+   <p style="margin:0 0 16px"><b class="mono">${esc(pur.name)}</b> se va a borrar para siempre. <b>Esta acción no se puede deshacer.</b></p>
+   <div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn" data-act="purgeNo">Cancelar</button><button class="btn danger" data-act="purgeYes">Eliminar definitivamente</button></div>`):''}`};
+R.S7 = () => `${nav('mis')}
+ <div style="flex:1;display:flex;align-items:center;justify-content:center;flex-direction:column;text-align:center">
+  <div class="ph" style="width:120px;height:150px;border-style:dashed;background:var(--n50)"></div>
+  <div class="h" style="font-size:20px;font-weight:600;margin:16px 0 8px">Todavía no tenés CVs guardados</div>
+  <div style="color:var(--mid);margin-bottom:16px;max-width:380px">Creá tu primer CV y guardá una versión distinta para cada postulación.</div>
+  <button class="btn pri" data-go="P2">Crear mi primer CV</button>
+  ${S.trash.length?`<button class="link" style="margin-top:16px;font-size:13px" data-go="S9">Ver Papelera (${S.trash.length})</button>`:''}</div>`;
+
+/* ---------------- render ---------------- */
+const URLS={P1:'',P2:'crear',S1:'crear/importar',S2:'crear/importar',S3:'crear/importar',P3:'editor',P4:'editor/exportar',S5:'login',S6:'editor/exportado',P5:'mis-cvs',S7:'mis-cvs',S8:'mis-cvs',S9:'mis-cvs/papelera'};
+const KEEP_SCROLL=['.sidecol','.tpl-list','.preview-wrap'];
+function render(){
+  const sc=KEEP_SCROLL.map(q=>{const el=document.querySelector('#screen '+q); return el?el.scrollTop:null});
+  const sameScreen=render.last===S.screen; render.last=S.screen;
+  let id=S.screen; if(id==='P5'&&!S.cvs.length) id='S7'; else if(id==='P5'&&S.confirmDel!=null) id='S8';
+  document.getElementById('screen').innerHTML=R[S.screen]()+(S.toast?`<div class="toast"><span>${S.toast}</span>${S.toastAct?`<button data-act="${S.toastAct[0]}">${S.toastAct[1]}</button>`:''}</div>`:'');
+  if(sameScreen) KEEP_SCROLL.forEach((q,i)=>{const el=document.querySelector('#screen '+q); if(el&&sc[i]!=null) el.scrollTop=sc[i];});
+  if(S.screen==='S2') runUpload();
+}
+let toastT;
+function toast(t,act,ms){S.toast=t; S.toastAct=act||null; render(); clearTimeout(toastT); toastT=setTimeout(()=>{S.toast='';S.toastAct=null;render()},ms||1800)}
+
+function runUpload(){
+  clearTimeout(timer);
+  requestAnimationFrame(()=>{const p=document.getElementById('prog'); if(p)p.style.width='100%';});
+  timer=setTimeout(()=>{const t=document.getElementById('stepTxt'); if(t)t.textContent='Extrayendo tus datos…'},800);
+  setTimeout(()=>{ if(S.screen!=='S2')return;
+    if(S.simErr) go('S3');
+    else { S.data=sampleData(); S.fromImport=true; S.cvName=S.fileName.replace(/\.[^.]+$/,''); S.undo=[]; startCv(); S.hist=S.hist.filter(h=>!['S1','S2'].includes(h)); go('P3'); }
+  },1700);
+}
+
+/* ---------------- edición ---------------- */
+function snapshot(){S.undo.push(JSON.stringify(S.data)); if(S.undo.length>30)S.undo.shift()}
+let saveT;
+function markSaving(){
+  S.save='saving'; updEditor();
+  clearTimeout(saveT); saveT=setTimeout(()=>{ if(S.logged&&S.screen==='P3') saveCv(); S.save=S.logged?'saved':'local'; updEditor()},900);
+}
+function updEditor(){
+  const si=document.getElementById('saveInd'); if(si) si.innerHTML=saveInd();
+  const pv=document.getElementById('preview'); if(pv) pv.innerHTML=preview();
+  const ub=document.getElementById('undoBtn'); if(ub) ub.disabled=!S.undo.length;
+}
+function setPath(path,val){
+  const parts=path.split('.'); let o=S.data;
+  for(let i=0;i<parts.length-1;i++) o=o[parts[i]];
+  o[parts.at(-1)]=val;
+}
+
+/* ---------------- eventos ---------------- */
+const scr=document.getElementById('screen');
+let typingSnap=false;
+scr.addEventListener('focusin',e=>{ if(e.target.dataset.f) typingSnap=false; });
+scr.addEventListener('input',e=>{
+  const t=e.target;
+  if(t.dataset.f){ if(!typingSnap){snapshot();typingSnap=true;} setPath(t.dataset.f,t.value); if(t.dataset.email&&S.emailErr&&/^\S+@\S+\.\S+$/.test(t.value)){S.emailErr=false;render();focusField(t.dataset.f);return;} markSaving(); }
+  if(t.dataset.ctitle!==undefined){const h=document.getElementById('ct'+t.dataset.ctitle); if(h)h.textContent=t.value||'(sin nombre)';}
+  if(t.id==='cvName'){S.cvName=t.value; markSaving();}
+  if(t.id==='expName'){S.cvName=t.value;}
+});
+function focusField(f){const el=scr.querySelector(`[data-f="${f}"]`); if(el){el.focus();el.setSelectionRange(el.value.length,el.value.length)}}
+scr.addEventListener('focusout',e=>{
+  const t=e.target;
+  if(t.dataset.email!==undefined){ const bad=t.value && !/^\S+@\S+\.\S+$/.test(t.value); if(bad!==S.emailErr){S.emailErr=bad; setTimeout(render,0);} }
+});
+scr.addEventListener('change',e=>{
+  const t=e.target;
+  if(t.id==='file'&&t.files[0]){S.fileName=t.files[0].name; go('S2');}
+  if(t.id==='photoFile'&&t.files[0]){const r=new FileReader(); r.onload=()=>{snapshot(); S.data.personal.foto=r.result; markSaving(); render(); toast('Foto agregada');}; r.readAsDataURL(t.files[0]);}
+  if(t.dataset.tog){const [k,i]=t.dataset.tog.split('.'); snapshot(); S.data[k][i].on=t.checked; markSaving(); render();}
+  if(t.dataset.hide){snapshot(); S.data.hidden[t.dataset.hide]=t.checked; markSaving(); render();}
+  if(t.dataset.chide!==undefined){snapshot(); S.data.custom[t.dataset.chide].hidden=t.checked; markSaving(); render();}
+  if(t.id==='tplSel'){snapshot(); S.data.tpl=t.value; markSaving(); render();}
+});
+scr.addEventListener('dragover',e=>{if(e.target.closest('#drop'))e.preventDefault()});
+scr.addEventListener('drop',e=>{if(e.target.closest('#drop')){e.preventDefault(); const f=e.dataTransfer.files[0]; S.fileName=f?f.name:'mi-cv.pdf'; go('S2');}});
+scr.addEventListener('click',e=>{
+  const b=e.target.closest('[data-go],[data-act],[data-open],[data-add],[data-mv],[data-del],[data-sort],[data-edit],[data-dup],[data-tpl],[data-addsec],[data-addf],[data-mvf],[data-delf],[data-delsec],[data-menu],[data-askdel],[data-restore],[data-purge]');
+  // cualquier clic fuera del menú ⋮ lo cierra
+  if(S.menu!=null && !(b&&(b.dataset.menu!==undefined||b.closest('[data-inmenu]')))){S.menu=null; if(!b){render();return;}}
+  if(!b||b.disabled)return;
+  const d=b.dataset;
+  if(d.menu!==undefined){S.menu=S.menu===+d.menu?null:+d.menu; render(); return;}
+  if(d.askdel!==undefined){S.menu=null; S.confirmDel=+d.askdel; render(); return;}
+  if(d.restore!==undefined){const [c]=S.trash.splice(+d.restore,1); S.cvs.push({name:c.name,data:c.data}); render(); toast(`«${esc(c.name)}» se restauró en Mis CVs`); return;}
+  if(d.purge!==undefined){S.confirmPurge=+d.purge; render(); return;}
+  if(d.go){ if(d.go==='P4'){S.exportErr=false;} go(d.go); return; }
+  if(d.open){S.open=S.open===d.open?null:d.open; render(); return;}
+  if(d.tpl){ if(S.data.tpl!==d.tpl){snapshot(); S.data.tpl=d.tpl; markSaving(); render(); toast('Plantilla: '+tplName(d.tpl));} return;}
+  if(d.addsec){snapshot(); S.data.custom=S.data.custom||[]; const c={id:uid++,title:'',hidden:false,fields:[{id:uid++,label:'',value:''}]}; S.data.custom.push(c); S.open='c'+c.id; markSaving(); render();
+    const el=scr.querySelector(`[data-ctitle="${S.data.custom.length-1}"]`); if(el){el.focus(); el.scrollIntoView({block:'nearest'});} return;}
+  if(d.addf){snapshot(); S.data.custom[d.addf].fields.push({id:uid++,label:'',value:''}); markSaving(); render(); return;}
+  if(d.mvf){const [i,j,dir]=d.mvf.split('.'); const a=S.data.custom[i].fields,k=+j+ +dir; snapshot(); [a[j],a[k]]=[a[k],a[j]]; markSaving(); render(); return;}
+  if(d.delf){const [i,j]=d.delf.split('.'); snapshot(); S.data.custom[i].fields.splice(j,1); markSaving(); render(); toast('Campo eliminado · podés deshacerlo'); return;}
+  if(d.delsec){snapshot(); S.data.custom.splice(d.delsec,1); S.open=null; markSaving(); render(); toast('Sección eliminada · podés deshacerla'); return;}
+  if(d.add){snapshot(); S.data[d.add].push({id:uid++,a:'',b:'',d:'',h:'',t:'',on:true}); markSaving(); render(); return;}
+  if(d.mv){const [k,i,dir]=d.mv.split('.'); const a=S.data[k],j=+i+ +dir; snapshot(); [a[i],a[j]]=[a[j],a[i]]; markSaving(); render(); return;}
+  if(d.del){const [k,i]=d.del.split('.'); snapshot(); S.data[k].splice(i,1); markSaving(); render(); toast('Elemento eliminado · podés deshacerlo'); return;}
+  if(d.sort){snapshot(); const yr=s=>{const m=String(s).match(/(\d{4})/);return m?+m[1]:0}; S.data[d.sort].sort((x,y)=>(y.h==='Actual'?9999:yr(y.h))-(x.h==='Actual'?9999:yr(x.h))||yr(y.d)-yr(x.d)); markSaving(); render(); return;}
+  if(d.edit!==undefined){const c=S.cvs[d.edit]; S.data=JSON.parse(c.data); S.cvName=c.name; S.fromImport=false; S.undo=[]; S.editing=+d.edit; go('P3'); return;}
+  if(d.dup!==undefined){const c=S.cvs[d.dup]; S.data=JSON.parse(c.data); S.cvName=c.name+' (copia)'; S.fromImport=false; S.undo=[]; startCv(); go('P3'); toast('Copia creada: adaptala a la nueva postulación'); return;}
+  switch(d.act){
+    case 'start-cero': S.data=blankData(); S.fromImport=false; S.cvName='Mi CV'; S.undo=[]; S.open='personal'; startCv(); go('P3'); break;
+    case 'start-exist': go('S1'); break;
+    case 'sample': S.fileName='cv-lucia-2025.pdf'; go('S2'); break;
+    case 'manual': S.data=blankData(); S.fromImport=false; S.cvName='Mi CV'; S.undo=[]; startCv(); go('P3'); break;
+    case 'photoSample': snapshot(); S.data.personal.foto='ejemplo'; markSaving(); render(); toast('Foto agregada'); break;
+    case 'photoDel': snapshot(); S.data.personal.foto=''; markSaving(); render(); toast('Foto quitada · podés deshacerlo'); break;
+    case 'delNo': S.confirmDel=null; render(); break;
+    case 'delYes': { const i=S.confirmDel, [c]=S.cvs.splice(i,1); S.confirmDel=null;
+      S.trash.unshift({name:c.name,data:c.data,days:30}); S.lastDel={i,c};
+      if(S.editing===i) S.editing=null; else if(S.editing>i) S.editing--;
+      toast(`«${esc(c.name)}» se movió a la Papelera`,['undoDel','Deshacer'],6000); break; }
+    case 'undoDel': if(S.lastDel){ const {i,c}=S.lastDel; S.trash=S.trash.filter(t=>t.data!==c.data||t.name!==c.name); S.cvs.splice(i,0,c);
+      if(S.editing!=null&&S.editing>=i) S.editing++; S.lastDel=null; toast('Se restauró el CV'); } break;
+    case 'purgeNo': S.confirmPurge=null; render(); break;
+    case 'purgeYes': { const [c]=S.trash.splice(S.confirmPurge,1); S.confirmPurge=null; if(S.lastDel&&S.lastDel.c.data===c.data) S.lastDel=null; toast(`«${esc(c.name)}» se eliminó definitivamente`); break; }
+    case 'undo': if(S.undo.length){S.data=JSON.parse(S.undo.pop()); markSaving(); render(); toast('Se deshizo el último cambio');} break;
+    case 'home': go(S.logged?'P5':'P1'); break;
+    case 'toLogin': S.pendingExport = S.screen==='S6'; S.loginErr=''; go('S5'); break;
+    case 'miinfo': toast('«Mi información» queda fuera del recorrido de este wireflow'); break;
+    case 'dl': toast('Descargando PDF…'); break;
+    case 'export':
+      if(!S.cvName.trim()){S.exportErr=true; render(); return;}
+      S.exportErr=false;
+      if(S.logged){saveCv(); S.savedToCloud=true; go('S6');}
+      else {S.pendingExport=true; S.loginErr=''; go('S5');}
+      break;
+    case 'login': {
+      const m=document.getElementById('lgMail').value, p=document.getElementById('lgPass').value;
+      if(!/^\S+@\S+\.\S+$/.test(m)||!p){S.loginErr='Revisá el correo y la contraseña.'; render(); return;}
+      S.logged=true; document.getElementById('tLog').checked=true; S.loginErr='';
+      if(S.pendingExport){saveCv(); S.savedToCloud=true; S.pendingExport=false; go('S6');} else go('P5');
+      break; }
+    case 'noSave': S.savedToCloud=false; S.pendingExport=false; go('S6'); break;
+    case 'newVersion': S.cvName=S.cvName+' (copia)'; S.undo=[]; S.fromImport=false; startCv(); go('P3'); toast('Copia creada: adaptala a la nueva postulación'); break;
+  }
+});
+function startCv(){
+  // con sesión iniciada, el CV se crea en Mis CVs apenas se empieza a editar
+  S.editing=null;
+  if(S.logged){saveCv(); S.save='saved';} else S.save='local';
+}
+function saveCv(){
+  const rec={name:S.cvName,data:JSON.stringify(S.data)};
+  if(S.editing!=null&&S.cvs[S.editing]) S.cvs[S.editing]=rec; else {S.cvs.push(rec); S.editing=S.cvs.length-1;}
+}
+
+/* toolbar */
+document.getElementById('bBack').onclick=back;
+document.getElementById('bReset').onclick=reset;
+const bFull=document.getElementById('bFull');
+bFull.onclick=()=>{ if(document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen().catch(()=>{}); };
+document.addEventListener('fullscreenchange',()=>{bFull.textContent=document.fullscreenElement?'⛶ Salir de pantalla completa':'⛶ Pantalla completa'});
+document.getElementById('tErr').onchange=e=>{S.simErr=e.target.checked};
+document.getElementById('tLog').onchange=e=>{S.logged=e.target.checked; if(S.logged&&['P3','P4'].includes(S.screen)){saveCv(); S.save='saved';} else if(!S.logged&&S.save==='saved') S.save='local'; render()};
+
+reset();
+</script>
+</body>
+</html>
