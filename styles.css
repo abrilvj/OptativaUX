@@ -74,7 +74,7 @@
   --color-status-error-surface: var(--error-50);
   --color-status-info: var(--info-700);
   --color-status-info-surface: var(--info-50);
-  --font-heading: "Outfit", sans-serif;
+  --font-heading: "Lora", Georgia, serif;
   --font-body: "Source Sans 3", sans-serif;
   --space-1: 0.25rem;
   /* 4px a base 16 */
@@ -868,8 +868,13 @@ input::placeholder,textarea::placeholder {
   opacity: 1;
 }
 
-h1,h2,h3,.tool-title,.wordmark,.acc-h .t {
+h1,h2,h3,.acc-h .t {
   font-family: var(--font-heading);
+  letter-spacing: 0;
+}
+
+.tool-title,.wordmark {
+  font-family: "Outfit", sans-serif;
   letter-spacing: 0;
 }
 
@@ -1790,7 +1795,7 @@ body:has(.home-editorial),
 }
 
 .screen:has(> .home-editorial) .wordmark {
-  font-family: "Lora", Georgia, serif;
+  font-family: var(--font-heading);
 }
 
 .home-editorial {
@@ -1821,7 +1826,6 @@ body:has(.home-editorial),
 .home-editorial h1 {
   max-width: 24ch;
   color: var(--surface-text);
-  font-family: "Lora", Georgia, serif;
   font-size: 2.625rem;
   font-weight: 600;
   line-height: 3.25rem;
