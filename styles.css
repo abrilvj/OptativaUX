@@ -868,12 +868,12 @@ input::placeholder,textarea::placeholder {
   opacity: 1;
 }
 
-h1,h2,h3,.acc-h .t {
+h1,h2,h3,.wordmark,.acc-h .t {
   font-family: var(--font-heading);
   letter-spacing: 0;
 }
 
-.tool-title,.wordmark {
+.tool-title {
   font-family: "Outfit", sans-serif;
   letter-spacing: 0;
 }
@@ -1792,10 +1792,6 @@ body:has(.home-editorial),
   margin-inline: auto;
   background: var(--accent-50);
   border-bottom-color: transparent;
-}
-
-.screen:has(> .home-editorial) .wordmark {
-  font-family: var(--font-heading);
 }
 
 .home-editorial {
