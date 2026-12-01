@@ -27,8 +27,8 @@
   --color-accent-default: #DCC9B3;
   --color-accent-surface: #F5F0EA;
   --color-accent-on-accent: #4B3D30;
-  --color-status-success: #166534;
-  --color-status-success-surface: #F0FDF4;
+  --color-status-success: #14532D;
+  --color-status-success-surface: #D7EFDE;
   --color-status-warning: #92400E;
   --color-status-warning-surface: #FFFBEB;
   --color-status-error: #B91C1C;
@@ -614,6 +614,7 @@ input[type="checkbox"] {
 
 .state-art::before {
   inset: .15rem 1rem .5rem 0;
+  border: 1px solid currentColor;
   border-radius: 52% 48% 57% 43%;
   background: var(--state-surface);
 }
@@ -628,6 +629,7 @@ input[type="checkbox"] {
 .state-art .state-art-icon {
   inline-size: 2.25rem;
   block-size: 2.25rem;
+  stroke-width: 2.5;
 }
 
 .state-art-success {
@@ -1271,7 +1273,10 @@ input[type="checkbox"] {
 }
 
 .tpl-thumb {
-  height: 6rem;
+  display: grid;
+  align-content: center;
+  gap: var(--space-1);
+  min-block-size: 6rem;
   padding: var(--space-2) clamp(.5rem, 4vw, 1.625rem);
   border: 1px solid var(--color-border-default);
   border-radius: var(--space-1);
@@ -1281,47 +1286,47 @@ input[type="checkbox"] {
 .lines span, .tpl-thumb span {
   display: block;
   height: 5px;
-  margin: 4px 0;
   border-radius: 2px;
   background: var(--color-document-line);
+}
+
+.lines span {
+  margin: 4px 0;
 }
 
 .tpl-thumb .hd {
   width: 45%;
   height: 8px;
-  margin: 0 auto 4px;
+  justify-self: center;
   background: var(--color-action-secondary);
 }
 
 .tpl-thumb .rl {
   height: 2px;
-  margin-top: 8px;
+  margin-block-start: var(--space-1);
   background: var(--color-text-muted);
 }
 
 .tpl-thumb.compacta {
+  gap: 3px;
   padding: 5px 16px;
 }
 
 .tpl-thumb.compacta span {
   height: 3px;
-  margin: 3px 0;
 }
 
 .tpl-thumb.compacta .rl {
   height: 1px;
-  margin-top: 5px;
 }
 
 .tpl-thumb.moderna .hd, .tpl-thumb.moderna .thumbnail-subtitle {
-  margin-inline: 0;
+  justify-self: start;
 }
 
 .tpl-thumb.moderna .rl {
-  display: inline-block;
   width: 4px;
   height: 5px;
-  margin: 6px 4px 0 0;
 }
 
 .lines .thumbnail-title {
@@ -1331,7 +1336,7 @@ input[type="checkbox"] {
 
 .tpl-thumb .thumbnail-subtitle {
   width: 60%;
-  margin: 0 auto var(--space-1);
+  justify-self: center;
 }
 
 .tpl-thumb .line-long {
@@ -1352,8 +1357,9 @@ input[type="checkbox"] {
 }
 
 .collection-heading h1 {
-  flex: 1;
+  flex: 1 1 auto;
   margin: 0;
+  overflow-wrap: normal;
 }
 
 .cv-grid {
@@ -1866,6 +1872,10 @@ input[type="checkbox"] {
 
   .choice-grid, .row2 {
     grid-template-columns: minmax(0, 1fr);
+  }
+
+  .collection-heading h1 {
+    flex-basis: 100%;
   }
 
   .choice-intro h1 {
