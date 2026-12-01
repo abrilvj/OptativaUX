@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 650 610" fill="none" aria-hidden="true">
+  <defs>
+    <filter id="shadow" x="-30%" y="-30%" width="170%" height="180%"><feDropShadow dx="0" dy="10" stdDeviation="13" flood-color="#233B47" flood-opacity=".12"/></filter>
+    <clipPath id="portrait"><circle cx="243" cy="142" r="39"/></clipPath>
+  </defs>
+  <style>
+    .doc { animation: doc-in 650ms ease-out both; }
+    .templates { animation: card-in 750ms 140ms ease-out both; }
+    .ats { animation: card-in 750ms 260ms ease-out both; }
+    @keyframes doc-in { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes card-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+    @media (prefers-reduced-motion: reduce) { .doc,.templates,.ats { animation: none; } }
+  </style>
+  <path d="M160 28C260 13 353 71 367 173C385 272 309 363 207 363C105 363 32 307 22 211C11 116 73 46 160 28Z" fill="#CCDEE2"/>
+  <path d="M427 161C544 162 633 260 632 375C631 497 541 589 425 583C310 577 230 478 243 365C252 253 319 160 427 161Z" fill="#EBE2D7"/>
+  <ellipse cx="326" cy="320" rx="250" ry="138" transform="rotate(-12 326 320)" stroke="#4D8B9A" stroke-width="1.5" stroke-dasharray="8 9"/>
+  <path d="M505 63l8-25m9 35 19-21m-6 36 24-10" stroke="#DCC9B3" stroke-width="5" stroke-linecap="round"/>
+  <g class="doc">
+    <rect x="165" y="89" width="332" height="438" rx="20" fill="white" stroke="#E2E8F0" filter="url(#shadow)"/>
+    <circle cx="243" cy="157" r="39" fill="#E2E8F0"/>
+    <circle cx="243" cy="144" r="13" fill="#8DA6B8"/>
+    <path d="M213 181c2-20 15-30 30-30s28 10 30 30c-17 18-43 18-60 0Z" fill="#8DA6B8"/>
+    <rect x="305" y="134" width="139" height="13" rx="6.5" fill="#3666A8"/>
+    <path d="M308 160h103m-103 16h76" stroke="#CBD5E1" stroke-width="7" stroke-linecap="round"/>
+    <path d="M199 218h264" stroke="#E2E8F0" stroke-width="2"/>
+    <g stroke-linecap="round">
+      <path d="M203 242h38M203 316h38" stroke="#4D8B9A" stroke-width="9"/>
+      <path d="M282 245h86m-86 15h176m-176 15h159m-159 15h86M282 319h177M300 337h158m-158 16h138m-138 16h107M282 406h83m-65 18h158m-158 16h138m-138 16h107" stroke="#CBD5E1" stroke-width="6"/>
+    </g>
+    <g fill="#8DA6B8"><circle cx="282" cy="337" r="3.3"/><circle cx="282" cy="353" r="3.3"/><circle cx="282" cy="369" r="3.3"/><circle cx="282" cy="424" r="3.3"/><circle cx="282" cy="440" r="3.3"/><circle cx="282" cy="456" r="3.3"/></g>
+  </g>
+  <g class="templates">
+    <rect x="30" y="382" width="248" height="155" rx="18" fill="white" stroke="#E2E8F0" filter="url(#shadow)"/>
+    <text x="52" y="416" fill="#475569" font-family="'Source Sans 3', Arial, sans-serif" font-weight="600" font-size="20">Plantillas</text>
+    <g stroke-width="1.5">
+      <rect x="53" y="434" width="59" height="79" rx="6" fill="#F5F7FB" stroke="#3666A8" stroke-width="3"/>
+      <rect x="127" y="434" width="59" height="79" rx="6" fill="#F8FAFC" stroke="#E2E8F0"/>
+      <rect x="201" y="434" width="59" height="79" rx="6" fill="#F8FAFC" stroke="#E2E8F0"/>
+    </g>
+    <rect x="63" y="444" width="39" height="15" rx="2" fill="#7697C4"/>
+    <rect x="137" y="444" width="39" height="15" rx="2" fill="#CBD5E1"/>
+    <rect x="211" y="444" width="39" height="15" rx="2" fill="#CBD5E1"/>
+    <g stroke="#CBD5E1" stroke-width="4" stroke-linecap="round"><path d="M64 468h37m-37 10h37m-37 10h37m-37 10h24M138 468h37m-37 10h37m-37 10h37m-37 10h24M212 468h37m-37 10h37m-37 10h37m-37 10h24"/></g>
+  </g>
+  <g class="ats">
+    <rect x="482" y="245" width="147" height="62" rx="31" fill="white" stroke="#E2E8F0" filter="url(#shadow)"/>
+    <circle cx="524" cy="276" r="15" fill="#357B8C"/>
+    <path d="m517 276 5 5 9-10" stroke="white" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="552" y="285" font-family="'Source Sans 3', Arial, sans-serif" font-weight="700" font-size="25" fill="#357B8C">ATS</text>
+  </g>
+</svg>
