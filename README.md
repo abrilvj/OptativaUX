@@ -1,6 +1,37 @@
 # Uply
 
-Abrí `wireflow-tp3.html` desde un servidor local para recorrer el prototipo. Por ejemplo, desde esta carpeta ejecutá `python -m http.server 8000` y abrí `http://localhost:8000/wireflow-tp3.html`. La barra del prototipo permite simular sesión y errores de importación.
+## Ejecución local
+
+Desde la raíz del proyecto, iniciá un servidor estático con `python -m http.server 8000` y abrí `http://localhost:8000/wireflow-tp3.html`. El prototipo también se puede abrir directamente en el navegador. Usá el servidor para probar la persistencia del tema con un origen estable.
+
+La barra superior permite simular una sesión activa y un error de importación, volver al paso anterior y reiniciar el recorrido. La carga, la sesión, el guardado y la exportación representan simulaciones del prototipo.
+
+## Organización del código
+
+```text
+.
+├── .gitignore
+├── LICENSE-lucide.txt
+├── README.md
+├── wireflow-tp3.html
+├── styles.css
+├── assets/
+│   └── uply-hero.svg
+└── scripts/
+    ├── theme.js
+    ├── cv.js
+    ├── components.js
+    ├── screens.js
+    └── app.js
+```
+
+- `wireflow-tp3.html` contiene la barra de simulación y el punto de montaje. Carga los scripts en el orden requerido para abrir el prototipo desde un archivo o un servidor estático.
+- `scripts/theme.js` aplica y conserva la preferencia de tema.
+- `scripts/cv.js` reúne los datos iniciales, las plantillas disponibles y las reglas de validación.
+- `scripts/components.js` contiene los componentes compartidos y la generación de la vista del CV.
+- `scripts/screens.js` compone las pantallas a partir de esos componentes.
+- `scripts/app.js` coordina el estado, la navegación, el renderizado, los eventos y las simulaciones.
+- `styles.css` organiza los tokens, los estilos de interfaz, las plantillas y las adaptaciones responsive. `assets/uply-hero.svg` contiene la ilustración del inicio.
 
 ## Identidad visual
 
@@ -10,13 +41,13 @@ La selección del método ofrece dos tarjetas de igual jerarquía. El editor y l
 
 ## Tema
 
-`theme.js` se ejecuta antes de cargar la hoja de estilos. Aplica la preferencia guardada en `localStorage` con la clave `uply-theme` o sigue `prefers-color-scheme` si todavía no hubo una selección explícita. El botón de la navegación actualiza `data-theme`, su icono y `aria-pressed` en el mismo documento, conservando el formulario, su estado y el foco del botón. El SVG del inicio toma el esquema de color del documento y respeta la preferencia de movimiento reducido.
+`scripts/theme.js` se ejecuta antes de cargar la hoja de estilos. Aplica la preferencia guardada en `localStorage` con la clave `uply-theme` o sigue `prefers-color-scheme` si todavía no hubo una selección explícita. El botón de la navegación actualiza `data-theme`, su icono y `aria-pressed` en el mismo documento, conservando el formulario, su estado y el foco del botón. El SVG del inicio toma el esquema de color del documento y respeta la preferencia de movimiento reducido.
 
 ## Verificación
 
-- Ejecutá `node --check app.js` y `node --check theme.js` para verificar la sintaxis.
+- Ejecutá `node --check` sobre cada archivo de `scripts/` para verificar la sintaxis.
 - Probá los dos temas en escritorio y móvil, alterná con Tab y Enter, recargá y usá «Reiniciar». Verificá que el tema persista y que alternarlo con un borrador abierto conserve los campos.
-- Recorré las dos formas de crear un CV, la carga de ejemplo con y sin error, la edición, la selección de plantilla, la revisión, la confirmación y las acciones de Mis CVs y Papelera. La carga, la sesión y la exportación son simulaciones del prototipo.
+- Recorré las dos formas de crear un CV, la carga de ejemplo con y sin error, la edición, la selección de plantilla, la revisión, la confirmación y las acciones de Mis CVs y Papelera.
 - Probá el ajuste de movimiento reducido del sistema y verificá los siguientes pares de contraste. [WCAG 2.2](https://www.w3.org/TR/WCAG22/#contrast-minimum)
 
 | Par de contraste | Claro | Oscuro | Mínimo |

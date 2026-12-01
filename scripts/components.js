@@ -1,0 +1,244 @@
+const components = (() => {
+  const { DEFAULT_TEMPLATE, fieldRules, invalidFieldValue, hasDraftChanges } = cvModel;
+
+  const htmlEntities = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' };
+  function escapeHtml(value) {
+    return String(value ?? '').replace(/[&<>"]/g, character => htmlEntities[character]);
+  }
+
+  /* Iconos Lucide 0.468.0. Ver LICENSE-lucide.txt. */
+  const iconShapes = {
+    'moon': '<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />',
+    'sun': '<circle cx="12" cy="12" r="4" /><path d="M12 2v2" /><path d="M12 20v2" /><path d="m4.93 4.93 1.41 1.41" /><path d="m17.66 17.66 1.41 1.41" /><path d="M2 12h2" /><path d="M20 12h2" /><path d="m6.34 17.66-1.41 1.41" /><path d="m19.07 4.93-1.41 1.41" />',
+    'chevron-down': '<path d="m6 9 6 6 6-6" />',
+    'arrow-left': '<path d="m12 19-7-7 7-7" /><path d="M19 12H5" />',
+    'arrow-down': '<path d="M12 5v14" /><path d="m19 12-7 7-7-7" />',
+    'arrow-up': '<path d="m5 12 7-7 7 7" /><path d="M12 19V5" />',
+    'undo-2': '<path d="M9 14 4 9l5-5" /><path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5a5.5 5.5 0 0 1-5.5 5.5H11" />',
+    'trash-2': '<path d="M3 6h18" /><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6" /><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2" /><line x1="10" x2="10" y1="11" y2="17" /><line x1="14" x2="14" y1="11" y2="17" />',
+    'ellipsis-vertical': '<circle cx="12" cy="12" r="1" /><circle cx="12" cy="5" r="1" /><circle cx="12" cy="19" r="1" />',
+    'pencil': '<path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z" /><path d="m15 5 4 4" />',
+    'copy': '<rect width="14" height="14" x="8" y="8" rx="2" ry="2" /><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" />',
+    'download': '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><polyline points="7 10 12 15 17 10" /><line x1="12" x2="12" y1="15" y2="3" />',
+    'upload': '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><polyline points="17 8 12 3 7 8" /><line x1="12" x2="12" y1="3" y2="15" />',
+    'x': '<path d="M18 6 6 18" /><path d="m6 6 12 12" />',
+    'check': '<path d="M20 6 9 17l-5-5" />',
+    'plus': '<path d="M5 12h14" /><path d="M12 5v14" />',
+    'file-plus-2': '<path d="M4 22h14a2 2 0 0 0 2-2V7l-5-5H6a2 2 0 0 0-2 2v4" /><path d="M14 2v4a2 2 0 0 0 2 2h4" /><path d="M3 15h6" /><path d="M6 12v6" />',
+    'file-up': '<path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z" /><path d="M14 2v4a2 2 0 0 0 2 2h4" /><path d="M12 12v6" /><path d="m15 15-3-3-3 3" />',
+    'files': '<path d="M20 7h-3a2 2 0 0 1-2-2V2" /><path d="M9 18a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h7l4 4v10a2 2 0 0 1-2 2Z" /><path d="M3 7.6v12.8A1.6 1.6 0 0 0 4.6 22h9.8" />',
+    'circle-alert': '<circle cx="12" cy="12" r="10" /><line x1="12" x2="12" y1="8" y2="12" /><line x1="12" x2="12.01" y1="16" y2="16" />',
+    'triangle-alert': '<path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3" /><path d="M12 9v4" /><path d="M12 17h.01" />',
+    'rotate-ccw': '<path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" /><path d="M3 3v5h5" />',
+    'square-check': '<rect width="18" height="18" x="3" y="3" rx="2" /><path d="m9 12 2 2 4-4" />',
+    'square': '<rect width="18" height="18" x="3" y="3" rx="2" />',
+    'file-text': '<path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z" /><path d="M14 2v4a2 2 0 0 0 2 2h4" /><path d="M10 9H8" /><path d="M16 13H8" /><path d="M16 17H8" />',
+  };
+
+  function renderIcon(name, extraClass = '') {
+    return `<svg class="icon ${extraClass}" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${iconShapes[name]}</svg>`;
+  }
+
+  /* ---------------- piezas comunes ---------------- */
+  function renderNavigation(logged, current) {
+    const actions = logged ? `
+      <button class="nav-link" data-go="P2"${current === 'crear' ? ' aria-current="page"' : ''}>Crear CV</button>
+      <button class="nav-link" data-go="P5"${current === 'mis' ? ' aria-current="page"' : ''}>Mis CV</button>
+      <button class="nav-link" data-act="miinfo">Mi información</button>
+      <div class="avatar" title="Mi perfil"></div>
+    ` : `
+      <button class="btn sm" data-act="toLogin">Iniciar sesión</button>
+      <button class="btn sm register-btn" data-act="toLogin">Registrarse</button>
+    `;
+
+    return `
+      <nav class="nav" aria-label="Navegación principal">
+        <button type="button" class="wordmark" data-go="P1" aria-label="Uply, ir al inicio">Uply</button>
+        <span class="spacer"></span>
+        <button type="button" class="btn theme-toggle" data-theme-toggle aria-label="Modo oscuro" aria-pressed="false">
+          ${renderIcon('moon', 'theme-icon-moon')}${renderIcon('sun', 'theme-icon-sun')}
+        </button>
+        ${actions}
+      </nav>
+    `;
+  }
+
+  function renderAccordion(openSection, { key, title, detail, body, titleId, panelClass = 'acc-b', compact = false }) {
+    const open = openSection === key;
+    const panelId = `acc-panel-${key}`;
+    return `
+      <section class="acc">
+        <h2 class="acc-heading">
+          <button class="acc-h${compact ? ' small' : ''}" data-open="${key}" aria-expanded="${open}" aria-controls="${panelId}">
+            <span class="t"${titleId ? ` id="${titleId}"` : ''}>${title}</span>
+            <small>${detail}</small>
+            ${renderIcon('chevron-down', 'acc-chevron')}
+          </button>
+        </h2>
+        ${open ? `<div id="${panelId}" class="${panelClass}">${body}</div>` : `<div id="${panelId}" hidden></div>`}
+      </section>
+    `;
+  }
+
+  function renderField(id, label, value, { multiline = false, placeholder, titleIndex, rule, emailError } = {}) {
+    // El correo muestra el error registrado al salir del campo.
+    const email = emailError !== undefined;
+    const invalid = email ? emailError : rule && invalidFieldValue(rule, value);
+    const errorId = email ? 'email-error' : id + '-error';
+    const message = email ? 'El correo no tiene un formato válido (ej: nombre@mail.com)' : fieldRules[rule]?.message;
+    const attributes = [
+      `id="${id}"`,
+      `data-f="${id}"`,
+      placeholder ? `placeholder="${escapeHtml(placeholder)}"` : '',
+      titleIndex === undefined ? '' : `data-ctitle="${titleIndex}"`,
+      rule ? `data-validate="${rule}" ${fieldRules[rule].attributes || ''}` : '',
+      email ? 'type="email" data-email' : '',
+      invalid ? `aria-invalid="true" aria-describedby="${errorId}"` : '',
+    ].filter(Boolean).join(' ');
+
+    const control = multiline
+      ? `<textarea ${attributes}>${escapeHtml(value)}</textarea>`
+      : `<input ${attributes} value="${escapeHtml(value)}">`;
+
+    return `
+      <div class="field${invalid ? ' err' : ''}">
+        <label for="${id}">${label}</label>
+        ${control}
+        ${message ? `<span class="errmsg" id="${errorId}"${invalid ? '' : ' hidden'}>${renderIcon('circle-alert')} ${message}</span>` : ''}
+      </div>
+    `;
+  }
+
+  function renderFilePicker(id, accept, label) {
+    return `
+      <label class="btn sm file-button">
+        ${label}
+        <input class="file-picker" type="file" id="${id}" accept="${accept}">
+      </label>
+    `;
+  }
+
+  function renderPreviewPanel(data, label, { live = false } = {}) {
+    return `
+      <div class="preview-wrap${live ? '' : ' review-preview'}">
+        <span class="tag"${live ? ' id="tplTag"' : ''}>${label}</span>
+        <div class="${getPaperClass(data)}"${live ? ' id="preview"' : ''}>${renderCvDocument(data)}</div>
+      </div>
+    `;
+  }
+
+  function renderRecordDetails(name, detail) {
+    return `
+      <div class="record-details">
+        <div class="record-name">${escapeHtml(name)}</div>
+        <div class="record-meta">${detail}</div>
+      </div>
+    `;
+  }
+
+  function renderStateArt(name, variant = '') {
+    return `<div class="state-art ${variant}" aria-hidden="true">${renderIcon(name, 'state-art-icon')}</div>`;
+  }
+
+  function renderDialog(inner) {
+    return `<div class="modal-back">
+      <div class="modal" tabindex="-1" role="dialog" aria-labelledby="dialog-title">${inner}</div>
+    </div>`;
+  }
+
+  function getPaperClass(data) {
+    return 'paper tpl-' + (data.tpl || DEFAULT_TEMPLATE);
+  }
+
+  function renderPhoto(photo) {
+    if (!photo || photo === 'ejemplo') return photo ? 'FOTO' : 'Sin foto';
+    return `<img src="${escapeHtml(photo)}" alt="">`;
+  }
+
+  /* El documento se comparte entre la vista previa del editor y la revisión. */
+  function renderCvIdentity(personal) {
+    const contact = [
+      personal.correo, personal.telefono, personal.ubicacion,
+      personal.linkedin, personal.github, personal.web,
+    ].filter(Boolean).map(escapeHtml).join(' · ');
+    const name = personal.nombre ? escapeHtml(personal.nombre) : '<span class="empty">Nombre completo</span>';
+    const title = personal.titulo ? escapeHtml(personal.titulo) : '<span class="empty">Título profesional</span>';
+    const photo = personal.foto ? `<div class="cv-photo">${renderPhoto(personal.foto)}</div>` : '';
+    const summary = personal.resumen ? `<div>${escapeHtml(personal.resumen)}</div>` : '';
+
+    return `<div class="cv-head ${photo ? 'wp' : ''}">
+      ${photo}<h2>${name}</h2>
+      <div class="sub">${title}</div>
+      <div class="ct">${contact || '<span class="empty">correo · teléfono · ubicación</span>'}</div>
+    </div>
+    ${summary}`;
+  }
+
+  function renderCvEntry(entry) {
+    const endDate = entry.h ? ' – ' + escapeHtml(entry.h) : '';
+    const detail = entry.t ? `<div>${escapeHtml(entry.t)}</div>` : '';
+    return `<div class="cv-entry">
+      <div class="ent"><b>${escapeHtml(entry.a) || '—'}</b><span>${escapeHtml(entry.d)}${endDate}</span></div>
+      <i>${escapeHtml(entry.b)}</i>${detail}
+    </div>`;
+  }
+
+  function renderCvEntries(data, section, title) {
+    if (data.hidden[section]) return '';
+    const entries = data[section].filter(entry => entry.on).map(renderCvEntry).join('');
+    return `<h4>${title}</h4>${entries || '<div class="empty">Sin elementos</div>'}`;
+  }
+
+  function renderCvSkills(data) {
+    if (data.hidden.skills) return '';
+    const skills = [
+      ['Técnicas:', data.skills.tecnicas],
+      ['Idiomas:', data.skills.idiomas],
+      ['Certificaciones:', data.skills.certs],
+    ];
+    const groups = skills.filter(([, value]) => value)
+      .map(([label, value]) => `<div><b>${label}</b> ${escapeHtml(value)}</div>`).join('');
+    return `<h4>Habilidades</h4>${groups || '<div class="empty">Sin elementos</div>'}`;
+  }
+
+  function renderCvCustomSection(section) {
+    if (section.hidden) return '';
+    const title = escapeHtml(section.title) || '<span class="empty">Sección sin nombre</span>';
+    const fields = section.fields.filter(field => field.label || field.value).map(field => {
+      const label = field.label ? `<b>${escapeHtml(field.label)}:</b> ` : '';
+      return `<div class="cv-custom-field">${label}${escapeHtml(field.value)}</div>`;
+    }).join('');
+    return `<h4>${title}</h4>${fields || '<div class="empty">Sin campos</div>'}`;
+  }
+
+  function renderCvDocument(data) {
+    return renderCvIdentity(data.personal)
+      + renderCvEntries(data, 'exp', 'Experiencia')
+      + renderCvEntries(data, 'edu', 'Educación')
+      + renderCvSkills(data)
+      + renderCvEntries(data, 'proy', 'Proyectos')
+      + (data.custom || []).map(renderCvCustomSection).join('');
+  }
+
+  function renderSaveStatus(state) {
+    if (!state.logged) {
+      if (!hasDraftChanges(state)) return 'Sin cambios';
+      return `${renderIcon('circle-alert', 'status-warning')} Cambios sin guardar`;
+    }
+    if (state.save === 'saving') return `<span class="spinner-inline spinner" aria-hidden="true"></span> Guardando…`;
+    if (state.save === 'local') return 'Guardado en este navegador';
+    return `${renderIcon('check', 'status-success')} Guardado en Mis CVs`;
+  }
+
+  function renderToast(message, action) {
+    if (!message) return '';
+    const actionButton = action ? `<button data-act="${action[0]}">${action[1]}</button>` : '';
+    return `<div class="toast" role="status"><span>${message}</span>${actionButton}</div>`;
+  }
+
+  return {
+    escapeHtml, renderAccordion, renderCvDocument, renderDialog, renderField, renderFilePicker,
+    renderIcon, renderNavigation, renderPhoto, renderPreviewPanel, renderRecordDetails, renderSaveStatus,
+    renderStateArt, renderToast,
+  };
+})();

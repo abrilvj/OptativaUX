@@ -1,4 +1,4 @@
-(() => {
+const syncThemeToggle = (() => {
   const root = document.documentElement;
   const systemTheme = window.matchMedia('(prefers-color-scheme: dark)');
   const storageKey = 'uply-theme';
@@ -38,9 +38,9 @@
     button.addEventListener('click', toggleTheme);
   }
 
-  window.syncThemeToggle = syncThemeToggle;
   applyTheme();
   systemTheme.addEventListener('change', () => {
     if (!preference) applyTheme();
   });
+  return syncThemeToggle;
 })();

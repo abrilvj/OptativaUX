@@ -1,0 +1,24 @@
+# Dependencias y entorno local
+node_modules/
+.venv/
+__pycache__/
+.env
+.env.*
+!.env.example
+.vscode/
+.idea/
+
+# Resultados de herramientas locales
+coverage/
+test-results/
+playwright-report/
+*.log
+
+# Archivos temporales y del sistema
+*.tmp
+*.bak
+*.swp
+*~
+.DS_Store
+Thumbs.db
+Desktop.ini
