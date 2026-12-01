@@ -57,11 +57,44 @@ function requestDraftExit(destination, trigger, fromHistory = false) {
 }
 let timer=null;
 
+/* Iconos Lucide 0.468.0. Ver LICENSE-lucide.txt. */
+const iconShapes = {
+  'moon': '<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />',
+  'sun': '<circle cx="12" cy="12" r="4" /><path d="M12 2v2" /><path d="M12 20v2" /><path d="m4.93 4.93 1.41 1.41" /><path d="m17.66 17.66 1.41 1.41" /><path d="M2 12h2" /><path d="M20 12h2" /><path d="m6.34 17.66-1.41 1.41" /><path d="m19.07 4.93-1.41 1.41" />',
+  'chevron-down': '<path d="m6 9 6 6 6-6" />',
+  'arrow-left': '<path d="m12 19-7-7 7-7" /><path d="M19 12H5" />',
+  'arrow-down': '<path d="M12 5v14" /><path d="m19 12-7 7-7-7" />',
+  'arrow-up': '<path d="m5 12 7-7 7 7" /><path d="M12 19V5" />',
+  'undo-2': '<path d="M9 14 4 9l5-5" /><path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5a5.5 5.5 0 0 1-5.5 5.5H11" />',
+  'trash-2': '<path d="M3 6h18" /><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6" /><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2" /><line x1="10" x2="10" y1="11" y2="17" /><line x1="14" x2="14" y1="11" y2="17" />',
+  'ellipsis-vertical': '<circle cx="12" cy="12" r="1" /><circle cx="12" cy="5" r="1" /><circle cx="12" cy="19" r="1" />',
+  'pencil': '<path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z" /><path d="m15 5 4 4" />',
+  'copy': '<rect width="14" height="14" x="8" y="8" rx="2" ry="2" /><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" />',
+  'download': '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><polyline points="7 10 12 15 17 10" /><line x1="12" x2="12" y1="15" y2="3" />',
+  'upload': '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><polyline points="17 8 12 3 7 8" /><line x1="12" x2="12" y1="3" y2="15" />',
+  'x': '<path d="M18 6 6 18" /><path d="m6 6 12 12" />',
+  'check': '<path d="M20 6 9 17l-5-5" />',
+  'plus': '<path d="M5 12h14" /><path d="M12 5v14" />',
+  'file-plus-2': '<path d="M4 22h14a2 2 0 0 0 2-2V7l-5-5H6a2 2 0 0 0-2 2v4" /><path d="M14 2v4a2 2 0 0 0 2 2h4" /><path d="M3 15h6" /><path d="M6 12v6" />',
+  'file-up': '<path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z" /><path d="M14 2v4a2 2 0 0 0 2 2h4" /><path d="M12 12v6" /><path d="m15 15-3-3-3 3" />',
+  'files': '<path d="M20 7h-3a2 2 0 0 1-2-2V2" /><path d="M9 18a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h7l4 4v10a2 2 0 0 1-2 2Z" /><path d="M3 7.6v12.8A1.6 1.6 0 0 0 4.6 22h9.8" />',
+  'circle-alert': '<circle cx="12" cy="12" r="10" /><line x1="12" x2="12" y1="8" y2="12" /><line x1="12" x2="12.01" y1="16" y2="16" />',
+  'triangle-alert': '<path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3" /><path d="M12 9v4" /><path d="M12 17h.01" />',
+  'rotate-ccw': '<path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" /><path d="M3 3v5h5" />',
+  'square-check': '<rect width="18" height="18" x="3" y="3" rx="2" /><path d="m9 12 2 2 4-4" />',
+  'square': '<rect width="18" height="18" x="3" y="3" rx="2" />',
+  'file-text': '<path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z" /><path d="M14 2v4a2 2 0 0 0 2 2h4" /><path d="M10 9H8" /><path d="M16 13H8" /><path d="M16 17H8" />',
+};
+
+function icon(name, extraClass = '') {
+  return `<svg class="icon ${extraClass}" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${iconShapes[name]}</svg>`;
+}
+
 /* ---------------- piezas comunes ---------------- */
 function nav(current) {
   const actions = S.logged ? `
-    <button class="nav-link ${current === 'crear' ? 'cur' : ''}" data-go="P2">Crear CV</button>
-    <button class="nav-link ${current === 'mis' ? 'cur' : ''}" data-go="P5">Mis CV</button>
+    <button class="nav-link ${current === 'crear' ? 'cur' : ''}" data-go="P2"${current === 'crear' ? ' aria-current="page"' : ''}>Crear CV</button>
+    <button class="nav-link ${current === 'mis' ? 'cur' : ''}" data-go="P5"${current === 'mis' ? ' aria-current="page"' : ''}>Mis CV</button>
     <button class="nav-link" data-act="miinfo">Mi información</button>
     <div class="avatar" title="Mi perfil"></div>
   ` : `
@@ -73,6 +106,9 @@ function nav(current) {
     <nav class="nav" aria-label="Navegación principal">
       <button type="button" class="wordmark" data-go="P1" aria-label="Uply, ir al inicio">Uply</button>
       <span class="spacer"></span>
+      <button type="button" class="btn theme-toggle" data-theme-toggle aria-label="Modo oscuro" aria-pressed="false">
+        ${icon('moon', 'theme-icon-moon')}${icon('sun', 'theme-icon-sun')}
+      </button>
       ${actions}
     </nav>
   `;
@@ -80,16 +116,17 @@ function nav(current) {
 
 function accordion({ key, title, detail, body, titleId, panelClass = 'acc-b', compact = false }) {
   const open = S.open === key;
+  const panelId = `acc-panel-${key}`;
   return `
     <section class="acc">
       <h2 class="acc-heading">
-        <button class="acc-h${compact ? ' small' : ''}" data-open="${key}" aria-expanded="${open}">
+        <button class="acc-h${compact ? ' small' : ''}" data-open="${key}" aria-expanded="${open}" aria-controls="${panelId}">
           <span class="t"${titleId ? ` id="${titleId}"` : ''}>${title}</span>
           <small>${detail}</small>
-          <span aria-hidden="true">${open ? '?' : '?'}</span>
+          ${icon('chevron-down', 'acc-chevron')}
         </button>
       </h2>
-      ${open ? `<div class="${panelClass}">${body}</div>` : ''}
+      ${open ? `<div id="${panelId}" class="${panelClass}">${body}</div>` : `<div id="${panelId}" hidden></div>`}
     </section>
   `;
 }
@@ -131,8 +168,8 @@ function editorField(id, label, value, { multiline = false, placeholder, titleIn
     `data-f="${id}"`,
     placeholder ? `placeholder="${esc(placeholder)}"` : '',
     titleIndex === undefined ? '' : `data-ctitle="${titleIndex}"`,
-    rule ? `data-validate="${rule}" ${fieldRules[rule].attributes || ''} aria-describedby="${errorId}"` : '',
-    invalid ? 'aria-invalid="true"' : '',
+    rule ? `data-validate="${rule}" ${fieldRules[rule].attributes || ''}` : '',
+    invalid ? `aria-invalid="true" aria-describedby="${errorId}"` : '',
   ].filter(Boolean).join(' ');
 
   const control = multiline
@@ -143,7 +180,7 @@ function editorField(id, label, value, { multiline = false, placeholder, titleIn
     <div class="field${invalid ? ' err' : ''}">
       <label for="${id}">${label}</label>
       ${control}
-      ${rule ? `<span class="errmsg" id="${errorId}"${invalid ? '' : ' hidden'}>${fieldRules[rule].message}</span>` : ''}
+      ${rule ? `<span class="errmsg" id="${errorId}"${invalid ? '' : ' hidden'}>${icon('circle-alert')} ${fieldRules[rule].message}</span>` : ''}
     </div>
   `;
 }
@@ -175,6 +212,10 @@ function recordDetails(name, detail) {
   `;
 }
 
+function stateArt(name, variant = '') {
+  return `<div class="state-art ${variant}" aria-hidden="true">${icon(name, 'state-art-icon')}</div>`;
+}
+
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 
 /* ---------------- pantallas ---------------- */
@@ -199,19 +240,24 @@ R.P1 = () => `${nav()}
   </section>`;
 
 R.P2 = (dialog = '') => `${nav('crear')}
- <div class="page-section">
-  <h1>¿Cómo querés empezar?</h1>
-  <div class="section-intro">Después vas a poder editar todo igual.</div>
+ <div class="page-section choice-section">
+  <div class="choice-intro">
+   <h1>¿Cómo querés empezar?</h1>
+   <p class="section-intro">Después vas a poder editar todo igual.</p>
+  </div>
   <div class="choice-grid">
-   ${card('Desde cero','Completá tus datos sección por sección, con ayudas en cada campo.','cero')}
-   ${card('Importar un CV','Subí tu CV actual (PDF o Word) y cargamos los datos por vos.','exist')}
+   ${card('Desde cero', 'Completá tus datos sección por sección, con ayudas en cada campo.', 'cero', 'Crear desde cero', 'file-plus-2')}
+   ${card('Importar un CV', 'Subí tu CV actual (PDF o Word) y cargamos los datos por vos.', 'exist', 'Importar CV', 'file-up')}
   </div>
  </div>
  ${dialog}`;
-function card(t,d,k){
-  return `<div class="choice-card">
-  <h2>${t}</h2><div class="choice-description">${d}</div>
-  <div class="card-actions"><button class="btn" data-act="start-${k}">Empezar</button></div></div>`
+function card(title, description, method, action, illustration) {
+  return `<div class="choice-card${method === 'exist' ? ' import-choice' : ''}">
+    <span class="choice-icon" aria-hidden="true">${icon(illustration)}</span>
+    <h2>${title}</h2>
+    <p class="choice-description">${description}</p>
+    <div class="card-actions"><button class="btn" data-act="start-${method}">${action}</button></div>
+  </div>`;
 }
 
 function modalWrap(inner){
@@ -228,28 +274,28 @@ function discardDraftDialog() {
     </div>
   `);
 }
-R.S1 = () => R.P2(modalWrap(`<button class="close" aria-label="Cerrar" data-go="P2" title="Cerrar">×</button><h2 id="dialog-title">Subí tu CV</h2>
-  <div class="drop" id="drop"><div class="upload-icon">⬆</div>Soltalo acá<br>o<br>
+R.S1 = () => R.P2(modalWrap(`<button class="close" aria-label="Cerrar" data-go="P2" title="Cerrar">${icon('x')}</button><h2 id="dialog-title">Subí tu CV</h2>
+  <div class="drop" id="drop"><div class="upload-icon">${icon('upload')}</div>Soltalo acá<br>o<br>
    ${filePicker('file', '.pdf,.doc,.docx', 'Seleccionar archivo')}</div>
   <div class="helper">PDF o DOCX · hasta 5 MB</div>
   <div class="upload-actions"><button class="caption link" data-act="sample">Usar archivo de ejemplo</button></div>`));
 R.S2 = () => R.P2(modalWrap(`<h2 id="dialog-title">Subí tu CV</h2>
-  <div class="center-text"><div class="spinner"></div>
+  <div class="center-text"><div class="spinner" aria-hidden="true"></div>
   <div class="caption mono">${esc(S.fileName)}</div>
-  <div class="progress-label" id="stepTxt">Subiendo tu CV…</div>
-  <div class="bar"><div id="prog"></div></div>
+  <div class="progress-label" id="stepTxt" role="status">Subiendo tu CV…</div>
+  <div class="bar" role="progressbar" aria-labelledby="stepTxt"><div id="prog"></div></div>
   <div class="helper">Esto tarda unos segundos.</div></div>`));
-R.S3 = () => R.P2(modalWrap(`<button class="close" aria-label="Cerrar" data-go="P2" title="Cerrar">×</button><h2 id="dialog-title">⚠ No pudimos leer tu CV</h2>
+R.S3 = () => R.P2(modalWrap(`<button class="close" aria-label="Cerrar" data-go="P2" title="Cerrar">${icon('x')}</button><h2 id="dialog-title" class="with-icon">${icon('triangle-alert', 'dialog-icon')} No pudimos leer tu CV</h2>
   <p class="dialog-copy">El archivo <span class="mono">${esc(S.fileName)}</span> parece ser una imagen escaneada, así que no encontramos texto para extraer.</p>
   <p class="dialog-detail">Probá con un PDF exportado desde Word o Google Docs.</p>
   <div class="actions actions-end"><button class="btn" data-act="manual">Cargar mis datos a mano</button><button class="btn pri" data-go="S1">Reintentar</button></div>`));
 
 /* editor */
 function saveInd(){
-  if (!S.logged) return hasDraftChanges() ? 'Cambios sin guardar' : 'Sin cambios';
-  if(S.save==='saving') return `<span class="spinner-inline spinner"></span> Guardando…`;
-  if(S.save==='local') return `○ Guardado en este navegador`;
-  return S.logged?`✓ Guardado en Mis CVs`:`✓ Guardado`;
+  if (!S.logged) return hasDraftChanges() ? `${icon('circle-alert', 'status-warning')} Cambios sin guardar` : 'Sin cambios';
+  if(S.save==='saving') return `<span class="spinner-inline spinner" aria-hidden="true"></span> Guardando…`;
+  if(S.save==='local') return 'Guardado en este navegador';
+  return `${icon('check', 'status-success')} Guardado en Mis CVs`;
 }
 const TPLS=[['harvard','Harvard (estándar)','Clásica, centrada. La más segura para ATS.'],['compacta','Harvard compacta','Menos espacio: entra más en una página.'],['moderna','Moderna','Alineada a la izquierda, títulos destacados.']];
 const tplName=k=>(TPLS.find(t=>t[0]===k)||TPLS[0])[1];
@@ -259,7 +305,7 @@ function paperCls(){
 function tplAcc(){
   const cur=S.data.tpl||'harvard';
   const list=TPLS.map(([k,n,desc])=>`<button class="tpl-card ${k===cur?'on':''}" data-tpl="${k}" aria-pressed="${k===cur}">
-    <div class="tn"><span class="mono">${n}</span><span>${k===cur?'✓ En uso':''}</span></div>
+    <div class="tn"><span>${n}</span>${k===cur ? `<span class="with-icon">${icon('check')} En uso</span>` : ''}</div>
     <div class="tpl-thumb ${k}"><div class="hd"></div><span class="thumbnail-subtitle"></span><div class="rl"></div><span></span><span class="line-long"></span><div class="rl"></div><span></span><span class="line-medium"></span></div>
     <div class="template-description">${desc}</div></button>`).join('');
   return accordion({ key: 'tpl', title: 'Plantilla', detail: tplName(cur), body: list, panelClass: 'tpl-list', compact: true });
@@ -275,8 +321,12 @@ function customAcc(c,i){
      ${c.fields.map((f,j)=>`<div class="cfield"><div>
         ${editorField(`custom.${i}.fields.${j}.label`, "Nombre del campo", f.label, { placeholder: "ej: Organización" })}
         ${editorField(`custom.${i}.fields.${j}.value`, "Contenido", f.value, { multiline: true, placeholder: "ej: Cruz Roja · 2023" })}</div>
-       <div class="btns"><button class="ic" data-mvf="${i}.${j}.-1" title="Subir" ${j?'':'disabled'}>↑</button><button class="ic" data-mvf="${i}.${j}.1" title="Bajar" ${j<c.fields.length-1?'':'disabled'}>↓</button><button class="ic" data-delf="${i}.${j}" title="Eliminar campo">×</button></div></div>`).join('')}
-     <div class="actions actions-between"><button class="btn sm" data-addf="${i}">+ Añadir campo</button><button class="caption link" data-delsec="${i}">Eliminar sección</button></div>`;
+       <div class="btns">
+         <button class="ic" data-mvf="${i}.${j}.-1" aria-label="Subir campo" title="Subir campo" ${j?'':'disabled'}>${icon('arrow-up')}</button>
+         <button class="ic" data-mvf="${i}.${j}.1" aria-label="Bajar campo" title="Bajar campo" ${j<c.fields.length-1?'':'disabled'}>${icon('arrow-down')}</button>
+         <button class="ic" data-delf="${i}.${j}" aria-label="Eliminar campo" title="Eliminar campo">${icon('trash-2')}</button>
+       </div></div>`).join('')}
+     <div class="actions actions-between"><button class="btn sm with-icon" data-addf="${i}">${icon('plus')} Añadir campo</button><button class="caption link" data-delsec="${i}">Eliminar sección</button></div>`;
   }
   const count=c.hidden?'sección oculta':`${c.fields.length} campo${c.fields.length===1?'':'s'}`;
   return accordion({ key: k, title: esc(c.title) || '(sin nombre)', detail: `${count} · personalizada`, body, titleId: `ct${i}` });
@@ -285,18 +335,21 @@ const SECS=[['personal','Datos personales'],['exp','Experiencia'],['edu','Educac
 const ITEMLBL={exp:['Empresa / Organización','Cargo','Responsabilidades y logros'],edu:['Institución','Título','Descripción / logros'],proy:['Nombre del proyecto','Rol','Descripción']};
 R.P3 = () => `${nav('crear')}
  <div class="edhead">
-  <h1 class="editor-title">Editá tu CV</h1>
-  <button class="btn sm ghost" data-act="home">← Volver</button>
+  <div class="editor-heading">
+   <button class="btn sm ghost with-icon" data-act="home">${icon('arrow-left')} Volver</button>
+   <h1 class="editor-title">Editá tu CV</h1>
+  </div>
   <label class="version-name">Nombre de esta versión<input id="cvName" value="${esc(S.cvName)}" ></label>
-  <span class="spacer"></span>
-  <span class="saveind" id="saveInd" role="status">${saveInd()}</span>
-  <button class="btn sm" data-act="undo" ${S.undo.length?'':'disabled'} id="undoBtn">↶ Deshacer</button>
-  <button class="btn sm pri" data-go="P4">Exportar PDF</button>
+  <div class="editor-actions">
+   <span class="saveind" id="saveInd" role="status">${saveInd()}</span>
+   <button class="btn sm with-icon" data-act="undo" ${S.undo.length?'':'disabled'} id="undoBtn">${icon('undo-2')} Deshacer</button>
+   <button class="btn sm pri with-icon" data-go="P4">${icon('download')} Exportar PDF</button>
+  </div>
  </div>
  ${S.fromImport?`<div class="import-hint hint">Cargamos los datos de tu CV. Revisalos: algunos campos pueden haber quedado incompletos.</div>`:''}
  <div class="editor">
   <div class="sidecol">${tplAcc()}${SECS.map(([k,t])=>acc(k,t)).join('')}${(S.data.custom||[]).map(customAcc).join('')}
-   <button class="add-sec" data-addsec="1"><b>+</b> Añadir sección</button></div>
+   <button class="add-sec with-icon" data-addsec="1">${icon('plus')} Añadir sección</button></div>
   ${previewPanel(`Vista previa · ${tplName(S.data.tpl)}`, { live: true })}
  </div>`;
 function acc(k,t){
@@ -316,7 +369,7 @@ function acc(k,t){
           ${foto?'<button class="caption link" data-act="photoDel">Quitar foto</button>':'<button class="caption link" data-act="photoSample">Usar foto de ejemplo</button>'}</div></div>
         <div class="hint">JPG o PNG, cuadrada. Es opcional: muchas ofertas y filtros ATS prefieren CVs sin foto.</div>`+
         f.map(([n,l])=>n === 'telefono' ? editorField('personal.telefono', l, d.personal.telefono, { rule: 'phone' }) : `<div class="field ${n==='correo'&&S.emailErr?'err':''}"><label for="personal.${n}">${l}</label><input id="personal.${n}" data-f="personal.${n}" value="${esc(d.personal[n])}" ${n==='correo'?'type="email" data-email':''} ${n==='correo'&&S.emailErr?'aria-invalid="true" aria-describedby="email-error"':''}>
-        ${n==='correo'&&S.emailErr?'<span class="errmsg" id="email-error">El correo no tiene un formato válido (ej: nombre@mail.com)</span>':''}</div>`).join('')+
+        ${n==='correo'?`<span class="errmsg" id="email-error"${S.emailErr?'':' hidden'}>${icon('circle-alert')} El correo no tiene un formato válido (ej: nombre@mail.com)</span>`:''}</div>`).join('')+
         `${editorField(`personal.resumen`, "Resumen profesional", d.personal.resumen, { multiline: true })}
          <div class="hint">Ayuda: 2–3 líneas con tu perfil y lo que buscás. Este dato casi no cambia entre versiones.</div>`;
     } else if(k==='skills'){
@@ -328,15 +381,15 @@ function acc(k,t){
       d[k].map((it,i)=>`<div class="item ${it.on?'':'off'}">
         <div class="item-h"><input type="checkbox" data-tog="${k}.${i}" ${it.on?'checked':''} title="Incluir en esta versión">
          <span class="grow">${esc(it.a)||'(sin nombre)'}</span>
-         <button class="ic" data-mv="${k}.${i}.-1" title="Subir" ${i?'':'disabled'}>↑</button>
-         <button class="ic" data-mv="${k}.${i}.1" title="Bajar" ${i<d[k].length-1?'':'disabled'}>↓</button>
-         <button class="ic" data-del="${k}.${i}" title="Eliminar">×</button></div>
+         <button class="ic" data-mv="${k}.${i}.-1" aria-label="Subir elemento" title="Subir elemento" ${i?'':'disabled'}>${icon('arrow-up')}</button>
+         <button class="ic" data-mv="${k}.${i}.1" aria-label="Bajar elemento" title="Bajar elemento" ${i<d[k].length-1?'':'disabled'}>${icon('arrow-down')}</button>
+         <button class="ic" data-del="${k}.${i}" aria-label="Eliminar elemento" title="Eliminar elemento">${icon('trash-2')}</button></div>
         ${editorField(`${k}.${i}.a`, L[0], it.a)}
         ${editorField(`${k}.${i}.b`, L[1], it.b)}
         <div class="row2">${editorField(`${k}.${i}.d`, "Inicio", it.d, { placeholder: "mm/aaaa", rule: 'startDate' })}
         ${editorField(`${k}.${i}.h`, "Finalización", it.h, { placeholder: "mm/aaaa o Actual", rule: 'endDate' })}</div>
         ${editorField(`${k}.${i}.t`, L[2], it.t, { multiline: true })}</div>`).join('')+
-      `<div class="actions"><button class="btn sm" data-add="${k}">+ Añadir ${t.toLowerCase()==='experiencia'?'experiencia':t.toLowerCase()==='educación'?'educación':'proyecto'}</button>
+      `<div class="actions"><button class="btn sm with-icon" data-add="${k}">${icon('plus')} Añadir ${t.toLowerCase()==='experiencia'?'experiencia':t.toLowerCase()==='educación'?'educación':'proyecto'}</button>
        ${d[k].length>1?`<button class="caption link" data-sort="${k}">Ordenar por fecha</button>`:''}</div>`;
     }
   }
@@ -381,25 +434,28 @@ function preview(){
 R.P4 = () => {
   const d=S.data;
   const sum=SECS.slice(1).map(([k,t])=>{
-    if(d.hidden[k]) return `<li>☐ ${t} <span class="muted">— oculta</span></li>`;
-    if(k==='skills') return `<li>☑ ${t}</li>`;
-    return `<li>☑ ${t} <span class="muted">— ${d[k].filter(i=>i.on).length} de ${d[k].length}</span></li>`
-  }).join('')
-   +(d.custom||[]).map(c=>c.hidden?`<li>☐ ${esc(c.title)||'(sin nombre)'} <span class="muted">— oculta</span></li>`:`<li>☑ ${esc(c.title)||'(sin nombre)'} <span class="muted">— personalizada</span></li>`).join('');
+    const indicator = icon(d.hidden[k] ? 'square' : 'square-check');
+    if(d.hidden[k]) return `<li>${indicator} <span>${t} <span class="muted">— oculta</span></span></li>`;
+    if(k==='skills') return `<li>${indicator} <span>${t}</span></li>`;
+    return `<li>${indicator} <span>${t} <span class="muted">— ${d[k].filter(i=>i.on).length} de ${d[k].length}</span></span></li>`;
+  }).join('') + (d.custom || []).map(c => `
+    <li>${icon(c.hidden ? 'square' : 'square-check')}
+      <span>${esc(c.title) || '(sin nombre)'} <span class="muted">— ${c.hidden ? 'oculta' : 'personalizada'}</span></span>
+    </li>`).join('');
   return `${nav('crear')}
  <div class="review">
   <div class="review-form">
    <h1>Revisar y exportar</h1>
    <div class="field ${S.exportErr?'err':''}"><label for="expName">Nombre de esta versión *</label><input id="expName" ${S.exportErr?'aria-invalid="true" aria-describedby="export-error"':''} value="${esc(S.cvName)}" placeholder="ej: CV – Backend Empresa X">
-    ${S.exportErr?'<span class="errmsg" id="export-error">Poné un nombre para identificar esta versión en Mis CVs</span>':''}</div>
+    ${S.exportErr ? `<span class="errmsg" id="export-error">${icon('circle-alert')} Poné un nombre para identificar esta versión en Mis CVs</span>` : ''}</div>
    <div class="field"><label for="tplSel">Plantilla</label><select id="tplSel">${TPLS.map(([k,n])=>`<option value="${k}" ${k===(d.tpl||'harvard')?'selected':''}>${n}</option>`).join('')}</select></div>
    <h2>Secciones incluidas</h2>
    <ul class="section-summary">${sum}</ul>
-   <div class="hint">✓ Texto seleccionable compatible con filtros ATS<br>✓ Correo y enlaces clickeables en el PDF</div>
+   <div class="hint"><span class="with-icon">${icon('check')} Texto seleccionable compatible con filtros ATS</span><br><span class="with-icon">${icon('check')} Correo y enlaces clickeables en el PDF</span></div>
    ${S.logged?'':'<div class="review-note">Para guardar esta versión en Mis CVs te vamos a pedir iniciar sesión.</div>'}
-   <div class="actions"><button class="btn" data-go="P3">Volver a editar</button><button class="btn pri" data-act="export">Descargar PDF</button></div>
+   <div class="actions"><button class="btn with-icon" data-go="P3">${icon('arrow-left')} Volver a editar</button><button class="btn pri with-icon" data-act="export">${icon('download')} Descargar PDF</button></div>
   </div>
-  ${previewPanel('As? se va a ver tu PDF')}
+  ${previewPanel('Así se va a ver tu PDF')}
  </div>`
 };
 
@@ -408,7 +464,7 @@ R.S5 = () => `${nav()}
   <div class="login-card">
    <h1>Iniciá sesión para guardar</h1>
    <div class="login-intro">${S.pendingExport?'Así guardamos <b>'+esc(S.cvName)+'</b> en Mis CVs y podés editarlo desde cualquier dispositivo.':'Accedé a tus versiones guardadas.'}</div>
-   ${S.loginErr?`<div class="form-error errmsg" id="login-error" role="alert">${S.loginErr}</div>`:''}
+   ${S.loginErr?`<div class="form-error errmsg" id="login-error" role="alert">${icon('circle-alert')} ${S.loginErr}</div>`:''}
    <div class="field ${S.loginErr?'err':''}"><label for="lgMail">Correo electrónico</label><input id="lgMail" ${S.loginErr?'aria-invalid="true" aria-describedby="login-error"':''} placeholder="nombre@mail.com"></div>
    <div class="field ${S.loginErr?'err':''}"><label for="lgPass">Contraseña</label><input id="lgPass" ${S.loginErr?'aria-invalid="true" aria-describedby="login-error"':''} type="password"></div>
    <button class="login-submit btn pri" data-act="login">Iniciar sesión</button>
@@ -418,7 +474,7 @@ R.S5 = () => `${nav()}
 
 R.S6 = () => `${nav()}
  <div class="center-panel empty-state">
-  <div class="success-mark" aria-hidden="true">✓</div>
+  ${stateArt('check', 'state-art-success')}
   <h1>Tu CV se descargó</h1>
   <div class="small-text mono">${esc(S.cvName)}.pdf</div>
   <div class="empty-state-copy">${S.savedToCloud?'También quedó guardado en <b>Mis CVs</b>. Podés duplicarlo para adaptarlo a otra postulación.':'No se guardó en tu cuenta. Si cerrás la página, los cambios solo quedan en este navegador.'}</div>
@@ -427,27 +483,27 @@ R.S6 = () => `${nav()}
    ${S.savedToCloud?'<button class="btn pri" data-go="P5">Ir a Mis CVs</button>':'<button class="btn pri" data-act="toLogin">Iniciar sesión y guardar</button>'}
   </div></div>`;
 
-const trashBtn=()=>`<button class="btn hbtn" data-go="S9">🗑 Papelera${S.trash.length?` (${S.trash.length})`:''}</button>`;
+const trashBtn=()=>`<button class="btn with-icon" data-go="S9">${icon('trash-2')} Papelera${S.trash.length?` (${S.trash.length})`:''}</button>`;
 R.P5 = () => {
   if(!S.cvs.length) return R.S7();
   const del=S.confirmDel!=null?S.cvs[S.confirmDel]:null;
   return `${nav('mis')}
  <div class="page-section">
-  <div class="collection-heading"><h1>Mis CVs</h1>${trashBtn()}<button class="btn pri hbtn" data-go="P2">+ Crear nuevo CV</button></div>
+  <div class="collection-heading"><h1>Mis CVs</h1>${trashBtn()}<button class="btn pri with-icon" data-go="P2">${icon('plus')} Crear nuevo CV</button></div>
   <div class="cv-grid">
    ${S.cvs.map((c,i)=>`<div class="cvcard">
      <button class="ph cv-thumbnail" data-edit="${i}" aria-label="Abrir CV en el editor"><span class="lines" aria-hidden="true"><span class="thumbnail-title"></span><span></span><span></span><span class="line-medium"></span><span></span><span></span></span></button>
      <div class="cv-card-info">
       ${recordDetails(c.name, 'Editado hoy')}
-      <div class="menu-anchor"><button class="kebab ${S.menu===i?'on':''}" data-menu="${i}" title="Más opciones" aria-label="Más opciones">⋮</button>
+      <div class="menu-anchor"><button class="kebab ${S.menu===i?'on':''}" data-menu="${i}" aria-expanded="${S.menu===i}" title="Más opciones" aria-label="Más opciones">${icon('ellipsis-vertical')}</button>
        ${S.menu===i?`<div class="menu" data-inmenu="1">
-        <button data-edit="${i}">✎ Editar</button>
-        <button data-dup="${i}">⧉ Duplicar para otra postulación</button>
-        <button data-act="dl">↓ Descargar PDF</button><hr>
-        <button class="danger" data-askdel="${i}">🗑 Eliminar</button></div>`:''}</div>
+        <button class="with-icon" data-edit="${i}">${icon('pencil')} Editar</button>
+        <button class="with-icon" data-dup="${i}">${icon('copy')} Duplicar para otra postulación</button>
+        <button class="with-icon" data-act="dl">${icon('download')} Descargar PDF</button><hr>
+        <button class="danger with-icon" data-askdel="${i}">${icon('trash-2')} Eliminar</button></div>`:''}</div>
      </div></div>`).join('')}
   </div></div>
-  ${del?modalWrap(`<button class="close" aria-label="Cerrar" data-act="delNo" title="Cerrar">×</button><h2 id="dialog-title">¿Eliminar este CV?</h2>
+  ${del?modalWrap(`<button class="close" aria-label="Cerrar" data-act="delNo" title="Cerrar">${icon('x')}</button><h2 id="dialog-title" class="with-icon">${icon('circle-alert', 'dialog-icon')} ¿Eliminar este CV?</h2>
    <p class="dialog-copy">Vas a eliminar <b class="mono">${esc(del.name)}</b>.</p>
    <p class="dialog-detail">Se mueve a la <b>Papelera</b> y lo podés recuperar durante <b>30 días</b>. Después se borra definitivamente.</p>
    <div class="actions actions-end"><button class="btn" data-act="delNo">Cancelar</button><button class="btn danger-btn" data-act="delYes">Eliminar</button></div>`):''}`
@@ -456,21 +512,21 @@ R.S9 = () => {
   const pur=S.confirmPurge!=null?S.trash[S.confirmPurge]:null;
   return `${nav('mis')}
  <div class="page-section">
-  <button class="back-link btn sm ghost" data-go="P5">← Volver a Mis CVs</button>
+  <button class="back-link btn sm ghost with-icon" data-go="P5">${icon('arrow-left')} Volver a Mis CVs</button>
   <h1>Papelera</h1>
   <div class="trash-hint hint">Los CVs eliminados se guardan acá durante 30 días. Pasado ese plazo se borran definitivamente.</div>
-  ${S.trash.length?S.trash.map((c,i)=>`<div class="trash-row"><div class="ph"></div>
+  ${S.trash.length?S.trash.map((c,i)=>`<div class="trash-row"><span class="record-icon" aria-hidden="true">${icon('file-text')}</span>
     ${recordDetails(c.name, `Eliminado ${c.days===30?'hoy':'hace '+(30-c.days)+' días'} · se borra en ${c.days} días`)}
-    <button class="btn sm pri" data-restore="${i}">↺ Restaurar</button><button class="btn sm ghost" data-purge="${i}">Eliminar definitivamente</button></div>`).join('')
-   :`<div class="trash-empty"><div class="trash-placeholder ph"></div>La papelera está vacía.</div>`}
+    <button class="btn sm pri with-icon" data-restore="${i}">${icon('rotate-ccw')} Restaurar</button><button class="btn sm ghost danger-btn" data-purge="${i}">Eliminar definitivamente</button></div>`).join('')
+   :`<div class="trash-empty">${stateArt('trash-2', 'state-art-trash')}La papelera está vacía.</div>`}
  </div>
- ${pur?modalWrap(`<button class="close" aria-label="Cerrar" data-act="purgeNo" title="Cerrar">×</button><h2 id="dialog-title">⚠ ¿Eliminar definitivamente?</h2>
+ ${pur?modalWrap(`<button class="close" aria-label="Cerrar" data-act="purgeNo" title="Cerrar">${icon('x')}</button><h2 id="dialog-title" class="with-icon">${icon('triangle-alert', 'dialog-icon')} ¿Eliminar definitivamente?</h2>
    <p class="dialog-detail"><b class="mono">${esc(pur.name)}</b> se va a borrar para siempre. <b>Esta acción no se puede deshacer.</b></p>
    <div class="actions actions-end"><button class="btn" data-act="purgeNo">Cancelar</button><button class="btn danger-btn" data-act="purgeYes">Eliminar definitivamente</button></div>`):''}`
 };
 R.S7 = () => `${nav('mis')}
  <div class="center-panel empty-state">
-  <div class="empty-placeholder ph"></div>
+  ${stateArt('files')}
   <h1>Todavía no tenés CVs guardados</h1>
   <div class="empty-state-copy">Creá tu primer CV y guardá una versión distinta para cada postulación.</div>
   <button class="btn pri" data-go="P2">Crear mi primer CV</button>
@@ -479,6 +535,7 @@ R.S7 = () => `${nav('mis')}
 /* ---------------- render ---------------- */
 const KEEP_SCROLL=['.sidecol','.tpl-list','.preview-wrap'];
 function render(){
+  const focusedMenu = document.activeElement?.getAttribute('data-menu');
   const sc=KEEP_SCROLL.map(q=>{
     const el=document.querySelector('#screen '+q);
     return el?el.scrollTop:null
@@ -487,6 +544,7 @@ function render(){
   render.last=S.screen;
   const dialog = S.leaveDraft ? discardDraftDialog() : '';
   document.getElementById('screen').innerHTML=R[S.screen]()+(S.toast?`<div class="toast" role="status"><span>${S.toast}</span>${S.toastAct?`<button data-act="${S.toastAct[0]}">${S.toastAct[1]}</button>`:''}</div>`:'')+dialog;
+  window.syncThemeToggle?.();
   document.getElementById('bBack').closest('.toolbar').inert = Boolean(S.leaveDraft);
   const modal = document.querySelector('.modal');
   if (modal) {
@@ -495,6 +553,8 @@ function render(){
     }
     if (S.leaveDraft) modal.setAttribute('aria-modal', 'true');
     (modal.querySelector('[data-act="draftStay"]') || modal).focus({preventScroll:true});
+  } else if (sameScreen && focusedMenu != null) {
+    document.querySelector(`[data-menu="${focusedMenu}"]`)?.focus({preventScroll:true});
   }
   if(sameScreen) KEEP_SCROLL.forEach((q,i)=>{
     const el=document.querySelector('#screen '+q);
@@ -571,13 +631,18 @@ function setPath(path,val){
   o[parts.at(-1)]=val;
 }
 
-function showFieldValidity(input) {
-  const invalid = invalidFieldValue(input.dataset.validate, input.value);
+function showFieldValidity(input, invalid = invalidFieldValue(input.dataset.validate, input.value)) {
   const field = input.closest('.field');
+  const message = field.querySelector('.errmsg');
   field.classList.toggle('err', invalid);
-  if (invalid) input.setAttribute('aria-invalid', 'true');
-  else input.removeAttribute('aria-invalid');
-  field.querySelector('.errmsg').hidden = !invalid;
+  if (invalid) {
+    input.setAttribute('aria-invalid', 'true');
+    input.setAttribute('aria-describedby', message.id);
+  } else {
+    input.removeAttribute('aria-invalid');
+    input.removeAttribute('aria-describedby');
+  }
+  message.hidden = !invalid;
 }
 
 function firstInvalidExportField() {
@@ -618,11 +683,9 @@ scr.addEventListener('input',e=>{
     }
     setPath(t.dataset.f,t.value);
     if (t.dataset.validate && t.hasAttribute('aria-invalid')) showFieldValidity(t);
-    if(t.dataset.email&&S.emailErr&&/^\S+@\S+\.\S+$/.test(t.value)){
+    if(t.hasAttribute('data-email')&&S.emailErr&&/^\S+@\S+\.\S+$/.test(t.value)){
       S.emailErr=false;
-      render();
-      focusField(t.dataset.f);
-      return;
+      showFieldValidity(t, false);
     }
     markSaving();
   }
@@ -638,22 +701,12 @@ scr.addEventListener('input',e=>{
     S.cvName=t.value;
   }
 });
-function focusField(f){
-  const el=scr.querySelector(`[data-f="${f}"]`);
-  if(el){
-    el.focus();
-    el.setSelectionRange(el.value.length,el.value.length)
-  }
-}
 scr.addEventListener('focusout',e=>{
   const t=e.target;
   if (t.dataset.validate) showFieldValidity(t);
-  if(t.dataset.email!==undefined){
-    const bad=t.value && !/^\S+@\S+\.\S+$/.test(t.value);
-    if(bad!==S.emailErr){
-      S.emailErr=bad;
-      setTimeout(render,0);
-    }
+  if(t.hasAttribute('data-email')){
+    S.emailErr=Boolean(t.value) && !/^\S+@\S+\.\S+$/.test(t.value);
+    showFieldValidity(t, S.emailErr);
   }
 });
 scr.addEventListener('change',e=>{
