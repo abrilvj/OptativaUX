@@ -11,7 +11,11 @@
 </head>
 <body>
 
-  <div class="toolbar">
+  <main class="proto">
+    <div class="screen" id="screen"></div>
+  </main>
+
+  <div class="toolbar" role="region" aria-label="Controles del prototipo">
     <span class="tool-title">Uply · Prototipo TP4</span>
     <span class="spacer"></span>
     <span class="toolbar-actions">
@@ -26,10 +30,6 @@
       <button class="tbtn" id="bReset">Reiniciar</button>
     </span>
   </div>
-
-  <main class="proto">
-    <div class="screen" id="screen"></div>
-  </main>
 
   <script src="scripts/cv.js" defer></script>
   <script src="scripts/components.js" defer></script>
