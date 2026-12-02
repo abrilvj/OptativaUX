@@ -926,24 +926,24 @@ body {
 }
 
 /* Editor y revisión */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
 .edhead {
   display: flex;
   flex-wrap: wrap;
-  align-items: flex-end;
-  gap: var(--space-4) var(--space-6);
-  padding: var(--space-6) var(--page-gutter) 0;
-}
-
-.editor-heading {
-  display: flex;
-  flex: 1 0 100%;
-  flex-wrap: wrap;
   align-items: center;
-  gap: var(--space-4);
-}
-
-.editor-title {
-  margin: 0;
+  gap: var(--space-3) var(--space-4);
+  padding: var(--space-4) var(--page-gutter) 0;
 }
 
 .editor-actions {
@@ -955,8 +955,20 @@ body {
 }
 
 .version-name {
-  width: min(100%, 19rem);
+  width: min(100%, 21rem);
   margin: 0;
+}
+
+.edhead .version-name input {
+  padding-inline: var(--space-1);
+  border-color: transparent transparent var(--color-border-default);
+  border-radius: 0;
+  background: transparent;
+  font-weight: 600;
+}
+
+.edhead .version-name input:hover {
+  border-block-end-color: var(--color-border-input);
 }
 
 .saveind {
@@ -981,6 +993,10 @@ body {
   align-items: start;
   gap: var(--space-6);
   padding: var(--space-6) var(--page-gutter);
+}
+
+.editor {
+  padding-block-start: var(--space-4);
 }
 
 .editor {
@@ -1015,6 +1031,8 @@ body {
 }
 
 .preview-wrap {
+  position: relative;
+  container-type: inline-size;
   padding: clamp(.5rem, 2vw, 1.5rem);
   background: var(--color-background-preview);
 }
@@ -1025,6 +1043,17 @@ body {
   color: var(--color-text-muted);
   font-size: var(--text-label);
   text-align: right;
+}
+
+/* Con lugar al costado de la hoja, la etiqueta pasa a la esquina y la hoja sube. */
+@container (min-width: 48rem) {
+  .preview-wrap .tag {
+    position: absolute;
+    inset-block-start: var(--space-3);
+    inset-inline-end: var(--space-4);
+    max-width: calc((100% - 520px) / 2 - var(--space-6));
+    margin: 0;
+  }
 }
 
 .review-form {

@@ -55,7 +55,16 @@
     go('P1', true);
   }
 
+  // Al salir del editor con sesión, guarda el último cambio sin esperar al autoguardado.
+  function flushPendingSave(destination) {
+    if (state.screen !== 'P3' || destination === 'P3' || state.save !== 'saving') return;
+    clearTimeout(saveTimer);
+    if (state.logged && !isUntouchedNewCv()) saveCv();
+    state.save = state.logged ? 'saved' : 'local';
+  }
+
   function go(destination, skipHistory = false) {
+    flushPendingSave(destination);
     state.leaveDraft = null;
     state.menu = null;
     state.confirmDel = null;
@@ -85,6 +94,7 @@
     }
 
     if (fromHistory) {
+      flushPendingSave(destination);
       state.screen = state.hist.pop();
       render();
     } else {
@@ -210,7 +220,7 @@
     updateEditor();
     clearTimeout(saveTimer);
     saveTimer = setTimeout(() => {
-      if (state.logged && state.screen === 'P3') saveCv();
+      if (state.logged && state.screen === 'P3' && !isUntouchedNewCv()) saveCv();
       state.save = state.logged ? 'saved' : 'local';
       updateEditor();
     }, SAVE_DELAY);
@@ -252,12 +262,17 @@
     state.editing = null;
     state.draftBaseline = state.fromImport ? null : serializeCv(state);
     if (state.logged) {
-      // Una nueva versión aparece en Mis CVs al entrar al editor con sesión.
-      saveCv();
+      // Un CV importado aparece en Mis CVs al entrar al editor; uno en blanco espera al primer cambio.
+      if (!isUntouchedNewCv()) saveCv();
       state.save = 'saved';
     } else {
       state.save = 'local';
     }
+  }
+
+  // Un CV nuevo que sigue igual que la plantilla en blanco no se guarda en Mis CVs.
+  function isUntouchedNewCv() {
+    return state.editing == null && !hasDraftChanges(state);
   }
 
   function saveCv() {
@@ -575,7 +590,7 @@
   function simulateSession(event) {
     state.logged = event.target.checked;
     if (state.logged && ['P3', 'P4'].includes(state.screen)) {
-      saveCv();
+      if (!isUntouchedNewCv()) saveCv();
       state.save = 'saved';
     } else if (!state.logged && state.save === 'saved') {
       state.save = 'local';

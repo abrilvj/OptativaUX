@@ -144,11 +144,9 @@ const screens = (() => {
   }
   renderers.P3 = state => `${renderNavigation(state.logged, 'crear')}
    <div class="edhead">
-    <div class="editor-heading">
-     <button class="btn sm ghost with-icon" data-act="home">${renderIcon('arrow-left')} Volver</button>
-     <h1 class="editor-title">Editá tu CV</h1>
-    </div>
-    <label class="version-name">Nombre de esta versión<input id="cvName" value="${escapeHtml(state.cvName)}" ></label>
+    <h1 class="sr-only">Editá tu CV</h1>
+    <button class="btn sm ghost with-icon" data-act="home">${renderIcon('arrow-left')} Volver</button>
+    <label class="version-name"><span class="sr-only">Nombre de esta versión</span><input id="cvName" value="${escapeHtml(state.cvName)}" placeholder="Nombre de esta versión" title="Nombre de esta versión"></label>
     <div class="editor-actions">
      <span class="saveind" id="saveInd" role="status">${renderSaveStatus(state)}</span>
      <button class="btn sm with-icon" data-act="undo" ${state.undo.length?'':'disabled'} id="undoBtn">${renderIcon('undo-2')} Deshacer</button>
