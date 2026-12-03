@@ -1583,10 +1583,6 @@ body {
   border-top: 1px solid var(--color-border-default);
 }
 
-.trash-hint {
-  max-width: 35rem;
-}
-
 .trash-row {
   display: flex;
   flex-wrap: wrap;
