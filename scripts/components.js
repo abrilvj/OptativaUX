@@ -42,24 +42,28 @@ const components = (() => {
   /* ---------------- piezas comunes ---------------- */
   function renderNavigation(logged, current) {
     const actions = logged ? `
-      <button class="nav-link" data-go="P2"${current === 'crear' ? ' aria-current="page"' : ''}>Crear CV</button>
-      <button class="nav-link" data-go="P5"${current === 'mis' ? ' aria-current="page"' : ''}>Mis CV</button>
-      <button class="nav-link" data-act="miinfo">Mi información</button>
-      <div class="avatar" title="Mi perfil"></div>
+      <nav class="nav-links" aria-label="Navegación principal">
+        <ul>
+          <li><button class="nav-link" data-go="P2"${current === 'crear' ? ' aria-current="page"' : ''}>Crear CV</button></li>
+          <li><button class="nav-link" data-go="P5"${current === 'mis' ? ' aria-current="page"' : ''}>Mis CV</button></li>
+          <li><button class="nav-link" data-act="miinfo">Mi información</button></li>
+        </ul>
+      </nav>
+      <div class="avatar" role="img" aria-label="Mi perfil" title="Mi perfil"></div>
     ` : `
       <button class="btn sm" data-act="toLogin">Iniciar sesión</button>
       <button class="btn sm register-btn" data-act="toLogin">Registrarse</button>
     `;
 
     return `
-      <nav class="nav" aria-label="Navegación principal">
+      <header class="nav">
         <button type="button" class="wordmark" data-go="P1" aria-label="Uply, ir al inicio">Uply</button>
         <span class="spacer"></span>
         <button type="button" class="theme-switch" role="switch" data-theme-toggle aria-label="Modo oscuro" aria-checked="false">
           <span class="theme-switch-thumb" aria-hidden="true">${renderIcon('sun', 'theme-icon-sun')}${renderIcon('moon', 'theme-icon-moon')}</span>
         </button>
         ${actions}
-      </nav>
+      </header>
     `;
   }
 
@@ -120,18 +124,18 @@ const components = (() => {
 
   function renderPreviewPanel(data, label, { live = false } = {}) {
     return `
-      <div class="preview-wrap${live ? '' : ' review-preview'}">
-        <span class="tag"${live ? ' id="tplTag"' : ''}>${label}</span>
-        <div class="${getPaperClass(data)}"${live ? ' id="preview"' : ''}>${renderCvDocument(data)}</div>
-      </div>
+      <figure class="preview-wrap${live ? '' : ' review-preview'}">
+        <figcaption class="tag"${live ? ' id="tplTag"' : ''}>${label}</figcaption>
+        <article class="${getPaperClass(data)}"${live ? ' id="preview"' : ''}>${renderCvDocument(data)}</article>
+      </figure>
     `;
   }
 
   function renderRecordDetails(name, detail) {
     return `
       <div class="record-details">
-        <div class="record-name">${escapeHtml(name)}</div>
-        <div class="record-meta">${detail}</div>
+        <h2 class="record-name">${escapeHtml(name)}</h2>
+        <p class="record-meta">${detail}</p>
       </div>
     `;
   }
@@ -142,7 +146,7 @@ const components = (() => {
 
   function renderDialog(inner) {
     return `<div class="modal-back">
-      <div class="modal" tabindex="-1" role="dialog" aria-labelledby="dialog-title">${inner}</div>
+      <div class="modal" tabindex="-1" role="dialog" aria-modal="true" aria-labelledby="dialog-title">${inner}</div>
     </div>`;
   }
 
@@ -175,29 +179,29 @@ const components = (() => {
     const name = personal.nombre ? escapeHtml(personal.nombre) : '<span class="empty">Nombre completo</span>';
     const title = personal.titulo ? escapeHtml(personal.titulo) : '<span class="empty">Título profesional</span>';
     const photo = personal.foto ? `<div class="cv-photo">${renderPhoto(personal.foto)}</div>` : '';
-    const summary = personal.resumen ? `<div>${escapeHtml(personal.resumen)}</div>` : '';
+    const summary = personal.resumen ? `<p class="cv-summary">${escapeHtml(personal.resumen)}</p>` : '';
 
-    return `<div class="cv-head ${photo ? 'wp' : ''}">
+    return `<header class="cv-head ${photo ? 'wp' : ''}">
       ${photo}<h2>${name}</h2>
-      <div class="sub">${title}</div>
-      <div class="ct">${contact || '<span class="empty">correo · teléfono · ubicación</span>'}</div>
-    </div>
+      <p class="sub">${title}</p>
+      <address class="ct">${contact || '<span class="empty">correo · teléfono · ubicación</span>'}</address>
+    </header>
     ${summary}`;
   }
 
   function renderCvEntry(entry) {
     const endDate = entry.h ? ' – ' + escapeHtml(entry.h) : '';
-    const detail = entry.t ? `<div>${escapeHtml(entry.t)}</div>` : '';
-    return `<div class="cv-entry">
-      <div class="ent"><b>${escapeHtml(entry.a) || '—'}</b><span>${escapeHtml(entry.d)}${endDate}</span></div>
-      <i>${escapeHtml(entry.b)}</i>${detail}
-    </div>`;
+    const detail = entry.t ? `<p>${escapeHtml(entry.t)}</p>` : '';
+    return `<article class="cv-entry">
+      <header class="ent"><h4>${escapeHtml(entry.a) || '—'}</h4><span>${escapeHtml(entry.d)}${endDate}</span></header>
+      <p class="org">${escapeHtml(entry.b)}</p>${detail}
+    </article>`;
   }
 
   function renderCvEntries(data, section, title) {
     if (data.hidden[section]) return '';
     const entries = data[section].filter(entry => entry.on).map(renderCvEntry).join('');
-    return `<h4>${title}</h4>${entries || '<div class="empty">Sin elementos</div>'}`;
+    return `<section><h3>${title}</h3>${entries || '<p class="empty">Sin elementos</p>'}</section>`;
   }
 
   function renderCvSkills(data) {
@@ -208,8 +212,8 @@ const components = (() => {
       ['Certificaciones:', data.skills.certs],
     ];
     const groups = skills.filter(([, value]) => value)
-      .map(([label, value]) => `<div><b>${label}</b> ${escapeHtml(value)}</div>`).join('');
-    return `<h4>Habilidades</h4>${groups || '<div class="empty">Sin elementos</div>'}`;
+      .map(([label, value]) => `<p><b>${label}</b> ${escapeHtml(value)}</p>`).join('');
+    return `<section><h3>Habilidades</h3>${groups || '<p class="empty">Sin elementos</p>'}</section>`;
   }
 
   function renderCvCustomSection(section) {
@@ -217,9 +221,9 @@ const components = (() => {
     const title = escapeHtml(section.title) || '<span class="empty">Sección sin nombre</span>';
     const fields = section.fields.filter(field => field.label || field.value).map(field => {
       const label = field.label ? `<b>${escapeHtml(field.label)}:</b> ` : '';
-      return `<div class="cv-custom-field">${label}${escapeHtml(field.value)}</div>`;
+      return `<p class="cv-custom-field">${label}${escapeHtml(field.value)}</p>`;
     }).join('');
-    return `<h4>${title}</h4>${fields || '<div class="empty">Sin campos</div>'}`;
+    return `<section><h3>${title}</h3>${fields || '<p class="empty">Sin campos</p>'}</section>`;
   }
 
   function renderCvDocument(data) {

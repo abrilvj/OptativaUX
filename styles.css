@@ -157,6 +157,10 @@ body {
   font: 400 var(--text-body)/1.5 var(--font-body);
 }
 
+:where(.helper, .login-actions, .login-intro, .review-note, .hint, .empty-state-copy, .record-meta) {
+  margin: 0;
+}
+
 h1 {
   margin: 0 0 var(--space-3);
   font: 700 var(--text-h1)/var(--line-height-h1) var(--font-display);
@@ -417,6 +421,13 @@ body {
   width: 100%;
 }
 
+/* Página del editor: agrupa la cabecera, el aviso de importación y el editor */
+.editor-page {
+  display: flex;
+  flex: 1 0 auto;
+  flex-direction: column;
+}
+
 .screen {
   position: relative;
   display: flex;
@@ -442,13 +453,19 @@ body {
   font: 700 var(--text-h1)/var(--line-height-h1) var(--font-display);
 }
 
+.nav-links ul {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-6);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
 .nav-link {
   min-block-size: var(--control-height);
   padding: var(--space-2) 0;
-}
-
-.nav-link + .nav-link {
-  margin-inline-start: var(--space-2);
 }
 
 .nav-link[aria-current="page"] {
@@ -642,6 +659,10 @@ body {
 
 .empty-state-link {
   margin-top: var(--space-3);
+}
+
+.trash-empty p {
+  margin: 0;
 }
 
 .trash-empty {
@@ -1061,6 +1082,7 @@ body {
 
 .preview-wrap {
   position: relative;
+  margin: 0;
   container-type: inline-size;
   padding: clamp(.5rem, 2vw, 1.5rem);
   background: var(--color-background-preview);
@@ -1265,6 +1287,14 @@ body {
   line-height: var(--line-height-label);
 }
 
+.feature-list {
+  list-style: none;
+}
+
+.feature-list li + li {
+  margin-block-start: var(--space-1);
+}
+
 .import-hint.hint {
   margin: var(--space-4) max(var(--page-gutter), calc((100% - var(--workspace-width)) / 2 + var(--page-gutter))) 0;
   border-inline-start-color: var(--color-status-info);
@@ -1440,6 +1470,12 @@ body {
   overflow-wrap: normal;
 }
 
+.cv-grid, .trash-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
 .cv-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr));
@@ -1479,11 +1515,12 @@ body {
 }
 
 .record-name {
-  font-weight: 600;
+  margin: 0;
+  font: 600 var(--text-body)/1.5 var(--font-body);
 }
 
 .record-meta {
-  margin-block-start: var(--space-1);
+  margin-block: var(--space-1) 0;
 }
 
 .menu-anchor {
@@ -1606,13 +1643,33 @@ body {
   text-align: center;
 }
 
-.paper h4 {
+.paper h3 {
   margin: 14px 0 6px;
+  font-family: inherit;
+  line-height: normal;
   border-bottom: 1px solid var(--paper-ink);
   font-size: 12px;
   font-weight: normal;
   letter-spacing: .08em;
   text-transform: uppercase;
+}
+
+.paper p, .paper address {
+  margin: 0;
+}
+
+.paper address {
+  font-style: normal;
+}
+
+.paper .org {
+  font-style: italic;
+}
+
+.paper .ent h4 {
+  margin: 0;
+  font: inherit;
+  font-weight: bold;
 }
 
 .paper .ent {
@@ -1694,7 +1751,7 @@ body {
   font-size: 17px;
 }
 
-.paper.tpl-compacta h4 {
+.paper.tpl-compacta h3 {
   margin: 9px 0 4px;
   font-size: 11px;
 }
@@ -1717,7 +1774,7 @@ body {
   text-align: left;
 }
 
-.paper.tpl-moderna h4 {
+.paper.tpl-moderna h3 {
   padding: 2px 0 2px 7px;
   border-bottom: 0;
   border-left: 4px solid var(--paper-ink);
@@ -1852,14 +1909,14 @@ body {
 }
 
 @media (min-width: 64rem) and (min-height: 46rem) {
-  body:has(.screen > .editor) {
+  body:has(.editor-page) {
     display: flex;
     flex-direction: column;
     min-height: 0;
     height: 100dvh;
   }
 
-  .proto:has(> .screen > .editor) {
+  .proto:has(> .screen > .editor-page) {
     display: flex;
     flex: 1;
     flex-direction: column;
@@ -1867,12 +1924,12 @@ body {
     min-height: 0;
   }
 
-  .screen:has(> .editor), .editor {
+  .screen:has(> .editor-page), .editor-page, .editor {
     flex: 1;
     min-height: 0;
   }
 
-  .screen:has(> .editor) > :not(.editor) {
+  .editor-page > :not(.editor) {
     flex-shrink: 0;
   }
 
@@ -2047,12 +2104,12 @@ body {
     display: none;
   }
 
-  #print-root :is(.cv-entry, .cv-custom-field, h4) {
+  #print-root :is(.cv-entry, .cv-custom-field, h3) {
     break-inside: avoid;
   }
 
   /* Más gruesas que en pantalla: la vista previa de impresión omite las líneas de 1 px. */
-  #print-root h4 {
+  #print-root h3 {
     break-after: avoid;
     border-bottom-width: 1.5px;
   }

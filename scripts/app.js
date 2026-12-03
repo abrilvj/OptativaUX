@@ -575,7 +575,7 @@
     document.getElementById('print-root')?.remove();
     const printRoot = document.createElement('div');
     printRoot.id = 'print-root';
-    printRoot.innerHTML = `<div class="${getPaperClass(data)}">${renderCvDocument(data)}</div>`;
+    printRoot.innerHTML = `<article class="${getPaperClass(data)}">${renderCvDocument(data)}</article>`;
     document.body.append(printRoot);
     // El navegador propone el título del documento como nombre del archivo PDF.
     document.title = name.trim() || 'Mi CV';
@@ -816,6 +816,8 @@
   }
 
   screen.addEventListener('click', handleClick);
+  // Los formularios son semánticos, pero la acción la resuelve el clic del botón de envío.
+  screen.addEventListener('submit', event => event.preventDefault());
   screen.addEventListener('input', handleInput);
   screen.addEventListener('change', handleChange);
   screen.addEventListener('focusout', handleFocusOut);
