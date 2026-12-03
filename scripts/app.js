@@ -83,7 +83,7 @@
   }
 
   function isDraftScreen(id) {
-    return id === 'P3' || id === 'P4' || (id === 'S5' && state.pendingExport);
+    return id === 'P3' || id === 'P4' || (id === 'S5' && (state.pendingExport || state.loginReturn));
   }
 
   function requestDraftExit(destination, trigger, fromHistory = false) {
@@ -541,10 +541,33 @@
   }
 
   /* Sesión y exportación simuladas */
+  // Si se inicia sesión con un CV en curso, el borrador se guarda y se vuelve a la misma pantalla.
   function showLogin() {
     state.pendingExport = false;
+    state.loginReturn = ['P3', 'P4'].includes(state.screen) ? state.screen : null;
+    state.loginSavesDraft = Boolean(state.loginReturn) && !isUntouchedNewCv();
     state.loginErr = '';
     go('S5');
+  }
+
+  function loginFromDraftDialog() {
+    state.leaveDraft = null;
+    showLogin();
+  }
+
+  function returnToDraftAfterLogin() {
+    const destination = state.loginReturn;
+    const saved = state.loginSavesDraft;
+    state.loginReturn = null;
+    state.loginSavesDraft = false;
+    if (saved) {
+      saveCv();
+      state.save = 'saved';
+    }
+    state.hist.pop();
+    state.screen = destination;
+    if (saved) notify(`Guardamos «${escapeHtml(state.cvName.trim() || 'Mi CV')}» en Mis CVs`, null, EXPORT_TOAST_DURATION);
+    else render();
   }
 
   /* Exportación a PDF mediante el diálogo de impresión del navegador */
@@ -605,6 +628,8 @@
       finishExport(true);
     } else {
       state.pendingExport = true;
+      state.loginReturn = null;
+      state.loginSavesDraft = false;
       state.loginErr = '';
       go('S5');
     }
@@ -626,6 +651,8 @@
       saveExport();
       state.pendingExport = false;
       finishExport(true);
+    } else if (state.loginReturn) {
+      returnToDraftAfterLogin();
     } else {
       go('P5');
     }
@@ -664,6 +691,7 @@
     home: () => requestDraftExit(state.logged ? 'P5' : 'P1', '[data-act="home"]'),
     draftStay: stayInDraft,
     draftDiscard: discardDraft,
+    draftLogin: loginFromDraftDialog,
     toLogin: showLogin,
     miinfo: () => notify('«Mi información» queda fuera del recorrido de este wireflow'),
     export: exportCv,

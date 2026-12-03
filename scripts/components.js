@@ -233,8 +233,7 @@ const components = (() => {
 
   function renderSaveStatus(state) {
     if (!state.logged) {
-      if (!hasDraftChanges(state)) return 'Sin cambios';
-      return `${renderIcon('circle-alert', 'status-warning')} Cambios sin guardar`;
+      return hasDraftChanges(state) ? 'Borrador' : 'Sin cambios';
     }
     if (state.editing == null && !hasDraftChanges(state)) return 'Sin cambios';
     if (state.save === 'saving') return `<span class="spinner-inline spinner" aria-hidden="true"></span> Guardando…`;

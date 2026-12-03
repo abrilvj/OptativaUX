@@ -50,11 +50,12 @@ const screens = (() => {
 
   function renderDiscardDialog() {
     return renderDialog(`
-      <h2 id="dialog-title">¿Salir sin guardar?</h2>
-      <p class="dialog-copy">Si salís ahora, vas a perder los cambios de este CV porque no iniciaste sesión.</p>
+      <h2 id="dialog-title">¿Querés guardar este CV?</h2>
+      <p class="dialog-copy">Iniciá sesión para guardarlo en Mis CVs. Si salís sin iniciar sesión, los cambios no se conservan.</p>
       <div class="actions actions-end">
-        <button class="btn" data-act="draftStay">Seguir editando</button>
         <button class="btn danger-btn" data-act="draftDiscard">Salir sin guardar</button>
+        <button class="btn" data-act="draftStay">Seguir editando</button>
+        <button class="btn pri" data-act="draftLogin">Iniciar sesión y guardar</button>
       </div>
     `);
   }
@@ -149,6 +150,7 @@ const screens = (() => {
     <label class="version-name"><span class="sr-only">Nombre de esta versión</span><input id="cvName" value="${escapeHtml(state.cvName)}" placeholder="Nombre de esta versión" title="Nombre de esta versión"></label>
     <div class="editor-actions">
      <span class="saveind" id="saveInd" role="status">${renderSaveStatus(state)}</span>
+     ${state.logged ? '' : '<button class="link save-account" data-act="toLogin">Guardar en tu cuenta</button>'}
      <button class="btn sm with-icon" data-act="undo" ${state.undo.length?'':'disabled'} id="undoBtn">${renderIcon('undo-2')} Deshacer</button>
      <button class="btn sm pri with-icon" data-go="P4">${renderIcon('download')} Exportar PDF</button>
     </div>
@@ -238,7 +240,7 @@ const screens = (() => {
    <div class="center-panel">
     <div class="login-card">
      <h1>Iniciá sesión para guardar</h1>
-     <div class="login-intro">${state.pendingExport?'Así guardamos <b>'+escapeHtml(state.cvName)+'</b> en Mis CVs y podés editarlo desde cualquier dispositivo.':'Accedé a tus versiones guardadas.'}</div>
+     <div class="login-intro">${state.pendingExport||state.loginSavesDraft?'Así guardamos <b>'+escapeHtml(state.cvName)+'</b> en Mis CVs y podés editarlo desde cualquier dispositivo.':state.loginReturn?'Después seguís con tu CV donde lo dejaste.':'Accedé a tus versiones guardadas.'}</div>
      ${state.loginErr?`<div class="form-error errmsg" id="login-error" role="alert">${renderIcon('circle-alert')} ${state.loginErr}</div>`:''}
      <div class="field ${state.loginErr?'err':''}"><label for="lgMail">Correo electrónico</label><input id="lgMail" ${state.loginErr?'aria-invalid="true" aria-describedby="login-error"':''} placeholder="nombre@mail.com"></div>
      <div class="field ${state.loginErr?'err':''}"><label for="lgPass">Contraseña</label><input id="lgPass" ${state.loginErr?'aria-invalid="true" aria-describedby="login-error"':''} type="password"></div>

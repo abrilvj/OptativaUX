@@ -1017,10 +1017,6 @@ body {
   color: var(--color-status-success);
 }
 
-.saveind .status-warning {
-  color: var(--color-status-warning);
-}
-
 .editor, .review {
   display: grid;
   align-items: start;
