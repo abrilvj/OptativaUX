@@ -270,7 +270,7 @@
     state.editing = null;
     state.draftBaseline = state.fromImport ? null : serializeCv(state);
     if (state.logged) {
-      // Un CV importado aparece en Mis CVs al entrar al editor; uno en blanco espera al primer cambio.
+      // Un CV importado aparece en Mis CV al entrar al editor; uno en blanco espera al primer cambio.
       if (!isUntouchedNewCv()) saveCv();
       state.save = 'saved';
     } else {
@@ -278,7 +278,7 @@
     }
   }
 
-  // Un CV nuevo que sigue igual que la plantilla en blanco no se guarda en Mis CVs.
+  // Un CV nuevo que sigue igual que la plantilla en blanco no se guarda en Mis CV.
   function isUntouchedNewCv() {
     return state.editing == null && !hasDraftChanges(state);
   }
@@ -520,7 +520,7 @@
     const [record] = state.trash.splice(Number(index), 1);
     state.cvs.push({ name: record.name, data: record.data });
     render();
-    notify(`«${escapeHtml(record.name)}» se restauró en Mis CVs`);
+    notify(`«${escapeHtml(record.name)}» se restauró en Mis CV`);
   }
 
   function requestPurge(index) {
@@ -566,7 +566,7 @@
     }
     state.hist.pop();
     state.screen = destination;
-    if (saved) notify(`Guardamos «${escapeHtml(state.cvName.trim() || 'Mi CV')}» en Mis CVs`, null, EXPORT_TOAST_DURATION);
+    if (saved) notify(`Guardamos «${escapeHtml(state.cvName.trim() || 'Mi CV')}» en Mis CV`, null, EXPORT_TOAST_DURATION);
     else render();
   }
 
@@ -599,7 +599,7 @@
     // El aviso se muestra después del diálogo, que en la mayoría de los navegadores bloquea la página.
     printCv(state.data, state.cvName);
     if (savedToAccount) {
-      notify('Tu CV está listo y quedó guardado en Mis CVs', ['toMyCvs', 'Ir a Mis CVs'], EXPORT_TOAST_DURATION);
+      notify('Tu CV está listo y quedó guardado en Mis CV', ['toMyCvs', 'Ir a Mis CV'], EXPORT_TOAST_DURATION);
     } else {
       notify('Tu CV está listo. No se guardó en tu cuenta', null, EXPORT_TOAST_DURATION);
     }

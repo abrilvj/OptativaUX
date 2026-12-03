@@ -242,7 +242,7 @@ const components = (() => {
     if (state.editing == null && !hasDraftChanges(state)) return 'Sin cambios';
     if (state.save === 'saving') return `<span class="spinner-inline spinner" aria-hidden="true"></span> Guardando…`;
     if (state.save === 'local') return 'Guardado en este navegador';
-    return `${renderIcon('check', 'status-success')} Guardado en Mis CVs`;
+    return `${renderIcon('check', 'status-success')} Guardado en Mis CV`;
   }
 
   function renderToast(message, action) {

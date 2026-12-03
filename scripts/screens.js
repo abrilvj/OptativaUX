@@ -51,7 +51,7 @@ const screens = (() => {
   function renderDiscardDialog() {
     return renderDialog(`
       <h2 id="dialog-title">¿Querés guardar este CV?</h2>
-      <p class="dialog-copy">Iniciá sesión para guardarlo en Mis CVs. Si salís sin iniciar sesión, los cambios no se conservan.</p>
+      <p class="dialog-copy">Iniciá sesión para guardarlo en Mis CV. Si salís sin iniciar sesión, los cambios no se conservan.</p>
       <div class="actions actions-end">
         <button class="btn danger-btn" data-act="draftDiscard">Salir sin guardar</button>
         <button class="btn" data-act="draftStay">Seguir editando</button>
@@ -153,7 +153,7 @@ const screens = (() => {
      <span class="saveind" id="saveInd" role="status">${renderSaveStatus(state)}</span>
      ${state.logged ? '' : '<button class="link save-account" data-act="toLogin">Guardar en tu cuenta</button>'}
      <button class="btn sm with-icon" data-act="undo" ${state.undo.length?'':'disabled'} id="undoBtn">${renderIcon('undo-2')} Deshacer</button>
-     <button class="btn sm pri with-icon" data-go="P4">${renderIcon('download')} Exportar PDF</button>
+     <button class="btn sm pri with-icon" data-go="P4">${renderIcon('download')} Descargar PDF</button>
     </div>
    </header>
    ${state.fromImport?`<p class="import-hint hint">Cargamos los datos de tu CV. Revisalos: algunos campos pueden haber quedado incompletos.</p>`:''}
@@ -190,7 +190,7 @@ const screens = (() => {
         const L=entryLabels[k];
         body=renderSectionVisibility(state, k)+(d[k].length?'':`<p class="hint">Todavía no agregaste ninguna. Podés agregar varias y elegir cuáles incluir en cada versión.</p>`)+
         d[k].map((it,i)=>`<div class="item ${it.on?'':'off'}" role="group" aria-labelledby="item-${k}-${i}">
-          <div class="item-h"><input type="checkbox" data-tog="${k}.${i}" ${it.on?'checked':''} title="Incluir en esta versión" aria-label="Incluir en esta versión">
+          <div class="item-h"><label class="item-toggle" title="Incluir en esta versión"><input type="checkbox" data-tog="${k}.${i}" ${it.on?'checked':''} aria-label="Incluir en esta versión"></label>
            <span class="grow" id="item-${k}-${i}">${escapeHtml(it.a)||'(sin nombre)'}</span>
            <button class="ic" data-mv="${k}.${i}.-1" aria-label="Subir elemento" title="Subir elemento" ${i?'':'disabled'}>${renderIcon('arrow-up')}</button>
            <button class="ic" data-mv="${k}.${i}.1" aria-label="Bajar elemento" title="Bajar elemento" ${i<d[k].length-1?'':'disabled'}>${renderIcon('arrow-down')}</button>
@@ -226,12 +226,12 @@ const screens = (() => {
     <form class="review-form" novalidate>
      <h1>Revisar y exportar</h1>
      <div class="field ${state.exportErr?'err':''}"><label for="expName">Nombre de esta versión *</label><input id="expName" ${state.exportErr?'aria-invalid="true" aria-describedby="export-error"':''} value="${escapeHtml(state.cvName)}" placeholder="ej: CV – Backend Empresa X">
-      ${state.exportErr ? `<span class="errmsg" id="export-error">${renderIcon('circle-alert')} Poné un nombre para identificar esta versión en Mis CVs</span>` : ''}</div>
+      ${state.exportErr ? `<span class="errmsg" id="export-error">${renderIcon('circle-alert')} Poné un nombre para identificar esta versión en Mis CV</span>` : ''}</div>
      <div class="field"><label for="tplSel">Plantilla</label><select id="tplSel">${templates.map(([k,n])=>`<option value="${k}" ${k===(d.tpl||'harvard')?'selected':''}>${n}</option>`).join('')}</select></div>
      <h2>Secciones incluidas</h2>
      <ul class="section-summary">${sum}</ul>
      <ul class="hint feature-list"><li class="with-icon">${renderIcon('check')} Texto seleccionable compatible con filtros ATS</li><li class="with-icon">${renderIcon('check')} Correo y enlaces clickeables en el PDF</li></ul>
-     ${state.logged?'':'<p class="review-note">Para guardar esta versión en Mis CVs te vamos a pedir iniciar sesión.</p>'}
+     ${state.logged?'':'<p class="review-note">Para guardar esta versión en Mis CV te vamos a pedir iniciar sesión.</p>'}
      <div class="actions"><button type="button" class="btn with-icon" data-go="P3">${renderIcon('arrow-left')} Volver a editar</button><button type="submit" class="btn pri with-icon" data-act="export">${renderIcon('download')} Descargar PDF</button></div>
     </form>
     ${renderPreviewPanel(state.data, 'Así se va a ver tu PDF')}
@@ -242,7 +242,7 @@ const screens = (() => {
    <main class="center-panel">
     <form class="login-card" novalidate>
      <h1>Iniciá sesión para guardar</h1>
-     <p class="login-intro">${state.pendingExport||state.loginSavesDraft?'Así guardamos <b>'+escapeHtml(state.cvName)+'</b> en Mis CVs y podés editarlo desde cualquier dispositivo.':state.loginReturn?'Después seguís con tu CV donde lo dejaste.':'Accedé a tus versiones guardadas.'}</p>
+     <p class="login-intro">${state.pendingExport||state.loginSavesDraft?'Así guardamos <b>'+escapeHtml(state.cvName)+'</b> en Mis CV y podés editarlo desde cualquier dispositivo.':state.loginReturn?'Después seguís con tu CV donde lo dejaste.':'Accedé a tus versiones guardadas.'}</p>
      ${state.loginErr?`<div class="form-error errmsg" id="login-error" role="alert">${renderIcon('circle-alert')} ${state.loginErr}</div>`:''}
      <div class="field ${state.loginErr?'err':''}"><label for="lgMail">Correo electrónico</label><input id="lgMail" ${state.loginErr?'aria-invalid="true" aria-describedby="login-error"':''} type="email" autocomplete="email" placeholder="nombre@mail.com"></div>
      <div class="field ${state.loginErr?'err':''}"><label for="lgPass">Contraseña</label><input id="lgPass" ${state.loginErr?'aria-invalid="true" aria-describedby="login-error"':''} type="password" autocomplete="current-password"></div>
@@ -260,7 +260,7 @@ const screens = (() => {
     const del=state.confirmDel!=null?state.cvs[state.confirmDel]:null;
     return `${renderNavigation(state.logged, 'mis')}
    <main class="page-section">
-    <header class="collection-heading"><h1>Mis CVs</h1>${renderTrashButton(state)}<button class="btn pri with-icon" data-go="P2">${renderIcon('plus')} Crear nuevo CV</button></header>
+    <header class="collection-heading"><h1>Mis CV</h1>${renderTrashButton(state)}<button class="btn pri with-icon" data-go="P2">${renderIcon('plus')} Crear nuevo CV</button></header>
     <ul class="cv-grid" role="list">
      ${state.cvs.map((c,i)=>`<li class="cvcard">
        <button class="ph cv-thumbnail" data-edit="${i}" aria-label="Abrir ${escapeHtml(c.name)} en el editor"><span class="lines" aria-hidden="true"><span class="thumbnail-title"></span><span></span><span></span><span class="line-medium"></span><span></span><span></span></span></button>
@@ -283,7 +283,7 @@ const screens = (() => {
     const pur=state.confirmPurge!=null?state.trash[state.confirmPurge]:null;
     return `${renderNavigation(state.logged, 'mis')}
    <main class="page-section">
-    <button class="back-link btn sm ghost with-icon" data-go="P5">${renderIcon('arrow-left')} Volver a Mis CVs</button>
+    <button class="back-link btn sm ghost with-icon" data-go="P5">${renderIcon('arrow-left')} Volver a Mis CV</button>
     <h1>Papelera</h1>
     <p class="trash-hint hint">Los CVs eliminados se guardan acá durante 30 días. Pasado ese plazo se borran definitivamente.</p>
     ${state.trash.length?`<ul class="trash-list" role="list">${state.trash.map((c,i)=>`<li class="trash-row"><span class="record-icon" aria-hidden="true">${renderIcon('file-text')}</span>

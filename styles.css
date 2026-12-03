@@ -335,8 +335,8 @@ input[type="checkbox"] {
 .ic, .kebab, .modal .close {
   display: inline-grid;
   place-items: center;
-  inline-size: 2.25rem;
-  block-size: 2.25rem;
+  inline-size: var(--control-height);
+  block-size: var(--control-height);
   flex: none;
   padding: 0;
 }
@@ -359,6 +359,23 @@ input[type="checkbox"] {
   padding: 0;
   text-decoration: underline;
   text-underline-offset: .2em;
+}
+
+/* Los enlaces sueltos alcanzan el mínimo de 24 px de WCAG 2.5.8; los que van dentro de una frase quedan exceptuados. */
+.link:not(.login-actions .link) {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 1.5rem;
+}
+
+/* La casilla de cada elemento mide 16 px, pero su zona clickeable llega a 24 px. */
+.item-toggle {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  inline-size: 1.5rem;
+  block-size: 1.5rem;
+  cursor: pointer;
 }
 
 :is(.link, .nav-link, .wordmark):not(:disabled):hover {
@@ -1676,7 +1693,7 @@ body {
 }
 
 .paper .empty {
-  color: #aaa;
+  color: #767676;
   font-style: italic;
 }
 
