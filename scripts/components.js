@@ -55,8 +55,8 @@ const components = (() => {
       <nav class="nav" aria-label="Navegación principal">
         <button type="button" class="wordmark" data-go="P1" aria-label="Uply, ir al inicio">Uply</button>
         <span class="spacer"></span>
-        <button type="button" class="btn theme-toggle" data-theme-toggle aria-label="Modo oscuro" aria-pressed="false">
-          ${renderIcon('moon', 'theme-icon-moon')}${renderIcon('sun', 'theme-icon-sun')}
+        <button type="button" class="theme-switch" role="switch" data-theme-toggle aria-label="Modo oscuro" aria-checked="false">
+          <span class="theme-switch-thumb" aria-hidden="true">${renderIcon('sun', 'theme-icon-sun')}${renderIcon('moon', 'theme-icon-moon')}</span>
         </button>
         ${actions}
       </nav>

@@ -33,7 +33,7 @@ const syncThemeToggle = (() => {
     if (!button) return;
 
     const isDark = root.dataset.theme === 'dark';
-    button.setAttribute('aria-pressed', String(isDark));
+    button.setAttribute('aria-checked', String(isDark));
     button.title = isDark ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro';
     button.addEventListener('click', toggleTheme);
   }

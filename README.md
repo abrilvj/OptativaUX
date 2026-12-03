@@ -41,7 +41,7 @@ La selección del método ofrece dos tarjetas de igual jerarquía. El editor y l
 
 ## Tema
 
-`scripts/theme.js` se ejecuta antes de cargar la hoja de estilos. Aplica la preferencia guardada en `localStorage` con la clave `uply-theme` o sigue `prefers-color-scheme` si todavía no hubo una selección explícita. El botón de la navegación actualiza `data-theme`, su icono y `aria-pressed` en el mismo documento, conservando el formulario, su estado y el foco del botón. El SVG del inicio toma el esquema de color del documento y respeta la preferencia de movimiento reducido.
+`scripts/theme.js` se ejecuta antes de cargar la hoja de estilos. Aplica la preferencia guardada en `localStorage` con la clave `uply-theme` o sigue `prefers-color-scheme` si todavía no hubo una selección explícita. El interruptor de la navegación actualiza `data-theme`, la posición del interruptor y `aria-checked` en el mismo documento, conservando el formulario, su estado y el foco del botón. El SVG del inicio toma el esquema de color del documento y respeta la preferencia de movimiento reducido.
 
 ## Verificación
 

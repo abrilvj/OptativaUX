@@ -328,7 +328,7 @@ input[type="checkbox"] {
   border-color: var(--color-border-default);
 }
 
-.ic, .kebab, .theme-toggle, .modal .close {
+.ic, .kebab, .modal .close {
   display: inline-grid;
   place-items: center;
   inline-size: 2.25rem;
@@ -447,6 +447,10 @@ body {
   padding: var(--space-2) 0;
 }
 
+.nav-link + .nav-link {
+  margin-inline-start: var(--space-2);
+}
+
 .nav-link[aria-current="page"] {
   text-decoration: underline;
   text-underline-offset: .35em;
@@ -471,21 +475,55 @@ body {
   background: currentColor;
 }
 
-.theme-toggle {
-  --button-border: var(--color-border-input);
-  --button-background: transparent;
-  --button-text: var(--color-action-primary);
-  inline-size: var(--control-height);
-  block-size: var(--control-height);
+/* Interruptor de tema: la perilla muestra el modo activo y se desliza al cambiarlo. */
+.theme-switch {
+  position: relative;
+  flex: none;
+  inline-size: 3.25rem;
+  block-size: 1.75rem;
+  padding: 0;
+  border: 1px solid var(--color-border-input);
+  border-radius: 999px;
+  background: var(--color-background-alternate);
+  cursor: pointer;
+  transition: background-color var(--transition-ui), border-color var(--transition-ui);
 }
 
-.theme-toggle .icon {
-  inline-size: 1.25rem;
-  block-size: 1.25rem;
+.theme-switch:hover {
+  border-color: var(--color-action-primary);
 }
 
-:root:not([data-theme="dark"]) .theme-icon-sun,
-:root[data-theme="dark"] .theme-icon-moon {
+.theme-switch[aria-checked="true"] {
+  background: var(--color-action-primary);
+  border-color: var(--color-action-primary);
+}
+
+.theme-switch-thumb {
+  position: absolute;
+  inset-block-start: .125rem;
+  inset-inline-start: .125rem;
+  display: grid;
+  place-items: center;
+  inline-size: 1.375rem;
+  block-size: 1.375rem;
+  border-radius: 50%;
+  background: var(--color-background-surface);
+  color: var(--color-action-primary);
+  box-shadow: 0 1px 2px rgb(0 0 0 / .2);
+  transition: transform var(--transition-ui);
+}
+
+.theme-switch[aria-checked="true"] .theme-switch-thumb {
+  transform: translateX(1.5rem);
+}
+
+.theme-switch .icon {
+  inline-size: .875rem;
+  block-size: .875rem;
+}
+
+:root:not([data-theme="dark"]) .theme-icon-moon,
+:root[data-theme="dark"] .theme-icon-sun {
   display: none;
 }
 
@@ -1481,6 +1519,7 @@ body {
 .menu button {
   display: flex;
   align-items: center;
+  justify-content: flex-start;
   gap: var(--space-2);
   width: 100%;
   min-block-size: 2.5rem;
@@ -1897,7 +1936,7 @@ body {
   }
 
   .wordmark {
-    flex: 0 0 calc(100% - var(--control-height) - var(--space-2));
+    flex: 0 0 calc(100% - 3.25rem - var(--space-2));
     font-size: var(--text-h2);
     line-height: var(--line-height-h2);
   }
