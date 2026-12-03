@@ -247,17 +247,6 @@ const screens = (() => {
      ${state.pendingExport?`<hr class="login-divider"><div class="center-text"><button class="link" data-act="noSave">Descargar sin guardar</button></div>`:''}
     </div></div>`;
 
-  renderers.S6 = state => `${renderNavigation(state.logged)}
-   <div class="center-panel empty-state">
-    ${renderStateArt('check', 'state-art-success')}
-    <h1>Tu CV se descargó</h1>
-    <div class="small-text mono">${escapeHtml(state.cvName)}.pdf</div>
-    <div class="empty-state-copy">${state.savedToCloud?'También quedó guardado en <b>Mis CVs</b>. Podés duplicarlo para adaptarlo a otra postulación.':'No se guardó en tu cuenta. Si cerrás la página, los cambios solo quedan en este navegador.'}</div>
-    <div class="actions">
-     <button class="btn" data-act="newVersion">Crear otra versión</button>
-     ${state.savedToCloud?'<button class="btn pri" data-go="P5">Ir a Mis CVs</button>':'<button class="btn pri" data-act="toLogin">Iniciar sesión y guardar</button>'}
-    </div></div>`;
-
   function renderTrashButton(state) {
     return `<button class="btn with-icon" data-go="S9">${renderIcon('trash-2')} Papelera${state.trash.length?` (${state.trash.length})`:''}</button>`;
   }
@@ -277,7 +266,7 @@ const screens = (() => {
          ${state.menu===i?`<div class="menu" data-inmenu="1">
           <button class="with-icon" data-edit="${i}">${renderIcon('pencil')} Editar</button>
           <button class="with-icon" data-dup="${i}">${renderIcon('copy')} Duplicar para otra postulación</button>
-          <button class="with-icon" data-act="dl">${renderIcon('download')} Descargar PDF</button><hr>
+          <button class="with-icon" data-dl="${i}">${renderIcon('download')} Descargar PDF</button><hr>
           <button class="danger with-icon" data-askdel="${i}">${renderIcon('trash-2')} Eliminar</button></div>`:''}</div>
        </div></div>`).join('')}
     </div></div>

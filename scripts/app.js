@@ -3,10 +3,11 @@
     TRASH_RETENTION_DAYS, blankData, sampleData, getTemplateName, invalidFieldValue, isValidEmail,
     firstInvalidExportField, serializeCv, hasDraftChanges,
   } = cvModel;
-  const { escapeHtml, renderCvDocument, renderSaveStatus, renderToast } = components;
+  const { escapeHtml, getPaperClass, renderCvDocument, renderSaveStatus, renderToast } = components;
   const { renderScreen, renderDiscardDialog } = screens;
 
   const screen = document.getElementById('screen');
+  const APP_TITLE = document.title;
   const backButton = document.getElementById('bBack');
   const sessionToggle = document.getElementById('tLog');
   const uploadErrorToggle = document.getElementById('tErr');
@@ -15,6 +16,7 @@
   const SCROLL_PANELS = ['.sidecol', '.tpl-list', '.preview-wrap'];
   const SAVE_DELAY = 900;
   const TOAST_DURATION = 1800;
+  const EXPORT_TOAST_DURATION = 6000;
   const UNDO_LIMIT = 30;
 
   let state;
@@ -40,7 +42,6 @@
       emailErr: false,
       exportErr: false,
       loginErr: '',
-      savedToCloud: false,
       cvs: [],
       trash: [],
       lastDel: null,
@@ -161,6 +162,13 @@
       });
     }
     if (state.screen === 'S2') runUpload();
+    syncDocumentTitle();
+  }
+
+  // Como en un editor de documentos, la pestaña muestra el nombre del CV mientras se edita o revisa.
+  function syncDocumentTitle() {
+    const editingCv = state.screen === 'P3' || state.screen === 'P4';
+    document.title = editingCv ? `${state.cvName.trim() || 'Sin título'} · Uply` : APP_TITLE;
   }
 
   function notify(message, action = null, duration = TOAST_DURATION) {
@@ -534,14 +542,56 @@
 
   /* Sesión y exportación simuladas */
   function showLogin() {
-    state.pendingExport = state.screen === 'S6';
+    state.pendingExport = false;
     state.loginErr = '';
     go('S5');
   }
 
+  /* Exportación a PDF mediante el diálogo de impresión del navegador */
+  function printCv(data, name) {
+    document.getElementById('print-root')?.remove();
+    const printRoot = document.createElement('div');
+    printRoot.id = 'print-root';
+    printRoot.innerHTML = `<div class="${getPaperClass(data)}">${renderCvDocument(data)}</div>`;
+    document.body.append(printRoot);
+    // El navegador propone el título del documento como nombre del archivo PDF.
+    document.title = name.trim() || 'Mi CV';
+
+    const cleanUp = () => {
+      window.removeEventListener('afterprint', cleanUp);
+      printRoot.remove();
+      syncDocumentTitle();
+    };
+    window.addEventListener('afterprint', cleanUp);
+    window.print();
+  }
+
+  // Tras exportar se vuelve a la revisión, así cancelar el diálogo no obliga a rehacer el recorrido.
+  function finishExport(savedToAccount) {
+    if (state.screen === 'S5') {
+      state.hist.pop();
+      state.screen = 'P4';
+      render();
+    }
+    // El aviso se muestra después del diálogo, que en la mayoría de los navegadores bloquea la página.
+    printCv(state.data, state.cvName);
+    if (savedToAccount) {
+      notify('Tu CV está listo y quedó guardado en Mis CVs', ['toMyCvs', 'Ir a Mis CVs'], EXPORT_TOAST_DURATION);
+    } else {
+      notify('Tu CV está listo. No se guardó en tu cuenta', null, EXPORT_TOAST_DURATION);
+    }
+  }
+
+  function downloadSavedCv(index) {
+    const record = state.cvs[index];
+    state.menu = null;
+    render();
+    if (record) printCv(JSON.parse(record.data), record.name);
+  }
+
   function saveExport() {
     saveCv();
-    state.savedToCloud = true;
+    state.save = 'saved';
   }
 
   function exportCv() {
@@ -552,7 +602,7 @@
     }
     if (state.logged) {
       saveExport();
-      go('S6');
+      finishExport(true);
     } else {
       state.pendingExport = true;
       state.loginErr = '';
@@ -575,16 +625,15 @@
     if (state.pendingExport) {
       saveExport();
       state.pendingExport = false;
-      go('S6');
+      finishExport(true);
     } else {
       go('P5');
     }
   }
 
   function exportWithoutSaving() {
-    state.savedToCloud = false;
     state.pendingExport = false;
-    go('S6');
+    finishExport(false);
   }
 
   function simulateSession(event) {
@@ -617,11 +666,10 @@
     draftDiscard: discardDraft,
     toLogin: showLogin,
     miinfo: () => notify('«Mi información» queda fuera del recorrido de este wireflow'),
-    dl: () => notify('Descargando PDF…'),
     export: exportCv,
     login: logIn,
     noSave: exportWithoutSaving,
-    newVersion: startCopy,
+    toMyCvs: () => go('P5'),
   };
 
   const clickHandlers = {
@@ -643,6 +691,7 @@
     sort: sortEntries,
     edit: editSavedCv,
     dup: duplicateSavedCv,
+    dl: downloadSavedCv,
     act: action => {
       if (Object.hasOwn(actions, action)) actions[action]();
     },
@@ -700,8 +749,12 @@
     if (input.id === 'cvName') {
       state.cvName = input.value;
       markSaving();
+      syncDocumentTitle();
     }
-    if (input.id === 'expName') state.cvName = input.value;
+    if (input.id === 'expName') {
+      state.cvName = input.value;
+      syncDocumentTitle();
+    }
   }
 
   function handleFocusOut({ target: input }) {

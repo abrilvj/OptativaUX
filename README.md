@@ -47,7 +47,7 @@ La selección del método ofrece dos tarjetas de igual jerarquía. El editor y l
 
 - Ejecutá `node --check` sobre cada archivo de `scripts/` para verificar la sintaxis.
 - Probá los dos temas en escritorio y móvil, alterná con Tab y Enter, recargá y usá «Reiniciar». Verificá que el tema persista y que alternarlo con un borrador abierto conserve los campos.
-- Recorré las dos formas de crear un CV, la carga de ejemplo con y sin error, la edición, la selección de plantilla, la revisión, la confirmación y las acciones de Mis CVs y Papelera.
+- Recorré las dos formas de crear un CV, la carga de ejemplo con y sin error, la edición, la selección de plantilla, la revisión, la exportación a PDF desde el diálogo de impresión y las acciones de Mis CVs y Papelera.
 - Probá el ajuste de movimiento reducido del sistema y verificá los siguientes pares de contraste. [WCAG 2.2](https://www.w3.org/TR/WCAG22/#contrast-minimum)
 
 | Par de contraste | Claro | Oscuro | Mínimo |

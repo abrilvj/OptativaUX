@@ -690,11 +690,6 @@ body {
   stroke-width: 2.5;
 }
 
-.state-art-success {
-  --state-ink: var(--color-status-success);
-  --state-surface: var(--color-status-success-surface);
-}
-
 .state-art-trash {
   --state-ink: var(--color-action-primary);
   --state-surface: var(--color-background-preview);
@@ -1636,6 +1631,20 @@ body {
   font-style: italic;
 }
 
+.paper a {
+  color: inherit;
+  text-decoration: none;
+}
+
+/* En la vista previa los enlaces no navegan; funcionan en el PDF. */
+.preview-wrap .paper a {
+  pointer-events: none;
+}
+
+#print-root {
+  display: none;
+}
+
 .paper .cv-entry {
   margin-bottom: 6px;
 }
@@ -2001,6 +2010,55 @@ body {
 
   .home-editorial {
     padding-block: var(--space-8);
+  }
+}
+
+/* Impresión: solo la hoja del CV, a tamaño A4 y sin encabezados del navegador */
+@media print {
+  @page {
+    size: A4;
+    margin: 0;
+  }
+
+  body {
+    display: block;
+    min-height: 0;
+    background: #fff;
+  }
+
+  body > :not(#print-root) {
+    display: none !important;
+  }
+
+  #print-root {
+    display: block;
+  }
+
+  #print-root .paper {
+    zoom: 1.25;
+    max-width: none;
+    min-height: 0;
+    margin: 0;
+    padding: 42px 48px;
+    box-shadow: none;
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  #print-root .empty {
+    display: none;
+  }
+
+  #print-root :is(.cv-entry, .cv-custom-field, h4) {
+    break-inside: avoid;
+  }
+
+  /* Más gruesas que en pantalla: la vista previa de impresión omite las líneas de 1 px. */
+  #print-root h4 {
+    break-after: avoid;
+    border-bottom-width: 1.5px;
   }
 }
 

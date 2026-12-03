@@ -156,11 +156,22 @@ const components = (() => {
   }
 
   /* El documento se comparte entre la vista previa del editor y la revisión. */
+  // En el PDF, el correo, el teléfono y los perfiles quedan como enlaces.
+  function renderContactItem(kind, value) {
+    const text = escapeHtml(value);
+    if (kind === 'ubicacion') return text;
+    let href;
+    if (kind === 'correo') href = `mailto:${value}`;
+    else if (kind === 'telefono') href = `tel:${value.replace(/[^\d+]/g, '')}`;
+    else href = /^https?:\/\//i.test(value) ? value : `https://${value}`;
+    return `<a href="${escapeHtml(href)}">${text}</a>`;
+  }
+
   function renderCvIdentity(personal) {
-    const contact = [
-      personal.correo, personal.telefono, personal.ubicacion,
-      personal.linkedin, personal.github, personal.web,
-    ].filter(Boolean).map(escapeHtml).join(' · ');
+    const contact = ['correo', 'telefono', 'ubicacion', 'linkedin', 'github', 'web']
+      .filter(kind => personal[kind])
+      .map(kind => renderContactItem(kind, personal[kind]))
+      .join(' · ');
     const name = personal.nombre ? escapeHtml(personal.nombre) : '<span class="empty">Nombre completo</span>';
     const title = personal.titulo ? escapeHtml(personal.titulo) : '<span class="empty">Título profesional</span>';
     const photo = personal.foto ? `<div class="cv-photo">${renderPhoto(personal.foto)}</div>` : '';
@@ -238,7 +249,7 @@ const components = (() => {
   }
 
   return {
-    escapeHtml, renderAccordion, renderCvDocument, renderDialog, renderField, renderFilePicker,
+    escapeHtml, getPaperClass, renderAccordion, renderCvDocument, renderDialog, renderField, renderFilePicker,
     renderIcon, renderNavigation, renderPhoto, renderPreviewPanel, renderRecordDetails, renderSaveStatus,
     renderStateArt, renderToast,
   };
