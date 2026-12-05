@@ -1,5 +1,5 @@
 const components = (() => {
-  const { DEFAULT_TEMPLATE, fieldRules, invalidFieldValue, hasDraftChanges } = cvModel;
+  const { DEFAULT_TEMPLATE, CURRENT_END, fieldRules, invalidFieldValue, hasDraftChanges } = cvModel;
 
   const htmlEntities = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' };
   function escapeHtml(value) {
@@ -30,8 +30,7 @@ const components = (() => {
     'circle-alert': '<circle cx="12" cy="12" r="10" /><line x1="12" x2="12" y1="8" y2="12" /><line x1="12" x2="12.01" y1="16" y2="16" />',
     'triangle-alert': '<path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3" /><path d="M12 9v4" /><path d="M12 17h.01" />',
     'rotate-ccw': '<path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" /><path d="M3 3v5h5" />',
-    'square-check': '<rect width="18" height="18" x="3" y="3" rx="2" /><path d="m9 12 2 2 4-4" />',
-    'square': '<rect width="18" height="18" x="3" y="3" rx="2" />',
+    'circle-help': '<circle cx="12" cy="12" r="10" /><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3" /><path d="M12 17h.01" />',
     'file-text': '<path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z" /><path d="M14 2v4a2 2 0 0 0 2 2h4" /><path d="M10 9H8" /><path d="M16 13H8" /><path d="M16 17H8" />',
   };
 
@@ -67,14 +66,16 @@ const components = (() => {
     `;
   }
 
-  function renderAccordion(openSection, { key, title, detail, body, titleId, panelClass = 'acc-b', compact = false }) {
-    const open = openSection === key;
+  // `open` permite que un panel (la plantilla) tenga su propio estado, independiente de `openSection`.
+  function renderAccordion(openSection, {
+    key, title, detail, body, titleId, panelClass = 'acc-b', compact = false, open = openSection === key, titleEmpty = false,
+  }) {
     const panelId = `acc-panel-${key}`;
     return `
       <section class="acc">
         <h2 class="acc-heading">
           <button class="acc-h${compact ? ' small' : ''}" data-open="${key}" aria-expanded="${open}" aria-controls="${panelId}">
-            <span class="t"${titleId ? ` id="${titleId}"` : ''}>${title}</span>
+            <span class="t${titleEmpty ? ' is-unnamed' : ''}"${titleId ? ` id="${titleId}"` : ''}>${title}</span>
             <small>${detail}</small>
             ${renderIcon('chevron-down', 'acc-chevron')}
           </button>
@@ -84,20 +85,32 @@ const components = (() => {
     `;
   }
 
-  function renderField(id, label, value, { multiline = false, placeholder, titleIndex, rule, emailError } = {}) {
+  // `spellcheck` activa el corrector ortográfico nativo del navegador en español. Por defecto queda
+  // activo y se apaga en los datos con formato (reglas de validación, correo y enlaces).
+  function renderField(id, label, value, {
+    multiline = false, placeholder, titleIndex, titleTarget, rule, emailError, link = false, help, describedBy,
+    disabled = false, spellcheck = !(rule || emailError !== undefined || link),
+  } = {}) {
     // El correo muestra el error registrado al salir del campo.
     const email = emailError !== undefined;
     const invalid = email ? emailError : rule && invalidFieldValue(rule, value);
     const errorId = email ? 'email-error' : id + '-error';
+    const helpId = help ? id + '-help' : '';
     const message = email ? 'El correo no tiene un formato válido (ej: nombre@mail.com)' : fieldRules[rule]?.message;
+    const descriptions = [helpId, describedBy, invalid ? errorId : ''].filter(Boolean).join(' ');
     const attributes = [
       `id="${id}"`,
       `data-f="${id}"`,
       placeholder ? `placeholder="${escapeHtml(placeholder)}"` : '',
       titleIndex === undefined ? '' : `data-ctitle="${titleIndex}"`,
+      titleTarget ? `data-title-target="${titleTarget}"` : '',
       rule ? `data-validate="${rule}" ${fieldRules[rule].attributes || ''}` : '',
       email ? 'type="email" data-email' : '',
-      invalid ? `aria-invalid="true" aria-describedby="${errorId}"` : '',
+      link ? 'inputmode="url" autocomplete="url"' : '',
+      spellcheck ? 'spellcheck="true" lang="es"' : 'spellcheck="false" autocorrect="off"',
+      disabled ? 'disabled' : '',
+      invalid ? 'aria-invalid="true"' : '',
+      descriptions ? `aria-describedby="${descriptions}"` : '',
     ].filter(Boolean).join(' ');
 
     const control = multiline
@@ -108,6 +121,7 @@ const components = (() => {
       <div class="field${invalid ? ' err' : ''}">
         <label for="${id}">${label}</label>
         ${control}
+        ${help ? `<p class="field-help" id="${helpId}">${help}</p>` : ''}
         ${message ? `<span class="errmsg" id="${errorId}"${invalid ? '' : ' hidden'}>${renderIcon('circle-alert')} ${message}</span>` : ''}
       </div>
     `;
@@ -144,9 +158,10 @@ const components = (() => {
     return `<div class="state-art ${variant}" aria-hidden="true">${renderIcon(name, 'state-art-icon')}</div>`;
   }
 
-  function renderDialog(inner) {
+  function renderDialog(inner, { describedBy } = {}) {
+    const description = describedBy ? ` aria-describedby="${describedBy}"` : '';
     return `<div class="modal-back">
-      <div class="modal" tabindex="-1" role="dialog" aria-modal="true" aria-labelledby="dialog-title">${inner}</div>
+      <div class="modal" tabindex="-1" role="dialog" aria-modal="true" aria-labelledby="dialog-title"${description}>${inner}</div>
     </div>`;
   }
 
@@ -190,10 +205,11 @@ const components = (() => {
   }
 
   function renderCvEntry(entry) {
-    const endDate = entry.h ? ' – ' + escapeHtml(entry.h) : '';
+    const endDate = entry.h === CURRENT_END ? 'Actualidad' : entry.h;
+    const dates = [entry.d, endDate].filter(Boolean).map(escapeHtml).join(' – ');
     const detail = entry.t ? `<p>${escapeHtml(entry.t)}</p>` : '';
     return `<article class="cv-entry">
-      <header class="ent"><h4>${escapeHtml(entry.a) || '—'}</h4><span>${escapeHtml(entry.d)}${endDate}</span></header>
+      <header class="ent"><h4>${escapeHtml(entry.a) || '—'}</h4><span>${dates}</span></header>
       <p class="org">${escapeHtml(entry.b)}</p>${detail}
     </article>`;
   }

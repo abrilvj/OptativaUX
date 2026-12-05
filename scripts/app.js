@@ -1,6 +1,6 @@
 (() => {
   const {
-    TRASH_RETENTION_DAYS, blankData, sampleData, getTemplateName, invalidFieldValue, isValidEmail,
+    TRASH_RETENTION_DAYS, CURRENT_END, UNNAMED_LABEL, blankData, sampleData, getTemplateName, invalidFieldValue, isValidEmail,
     firstInvalidExportField, serializeCv, hasDraftChanges,
   } = cvModel;
   const { escapeHtml, getPaperClass, renderCvDocument, renderSaveStatus, renderToast } = components;
@@ -37,11 +37,16 @@
       data: blankData(),
       cvName: 'Mi CV',
       open: 'personal',
+      // El panel de plantillas tiene su propio estado: arranca abierto en CVs nuevos o importados.
+      tplOpen: true,
+      tplClosedByUser: false,
       save: 'saved',
       undo: [],
       emailErr: false,
       exportErr: false,
-      loginErr: '',
+      loginErrs: { mail: '', pass: '' },
+      loginForm: { mail: '', pass: '' },
+      exportDialog: false,
       cvs: [],
       trash: [],
       lastDel: null,
@@ -67,6 +72,7 @@
   function go(destination, skipHistory = false) {
     flushPendingSave(destination);
     state.leaveDraft = null;
+    state.exportDialog = false;
     state.menu = null;
     state.confirmDel = null;
     state.confirmPurge = null;
@@ -125,11 +131,13 @@
     go(destination);
   }
 
-  function focusAfterRender(sameScreen, focusedMenu) {
+  function focusAfterRender(sameScreen, focusedMenu, focusedField) {
     const modal = screen.querySelector('.modal');
     if (!modal) {
       if (sameScreen && focusedMenu != null) {
         screen.querySelector(`[data-menu="${focusedMenu}"]`)?.focus({ preventScroll: true });
+      } else if (sameScreen && focusedField) {
+        restoreFocusedField(focusedField);
       }
       return;
     }
@@ -143,8 +151,36 @@
     focusTarget.focus({ preventScroll: true });
   }
 
+  // Un nuevo render reemplaza el control enfocado: si sigue en la pantalla, se le devuelve el foco y el cursor.
+  function readFocusedField() {
+    const active = document.activeElement;
+    if (!active?.id || !screen.contains(active)) return null;
+    const field = { id: active.id };
+    try {
+      field.start = active.selectionStart;
+      field.end = active.selectionEnd;
+    } catch {
+      // Algunos tipos de campo, como el correo, no exponen la selección.
+    }
+    return field;
+  }
+
+  function restoreFocusedField({ id, start, end }) {
+    const element = document.getElementById(id);
+    if (!element || element.disabled || !screen.contains(element)) return;
+    element.focus({ preventScroll: true });
+    if (start != null) {
+      try {
+        element.setSelectionRange(start, end);
+      } catch {
+        // Sin selección disponible, alcanza con el foco.
+      }
+    }
+  }
+
   function render() {
     const focusedMenu = document.activeElement?.getAttribute('data-menu');
+    const focusedField = readFocusedField();
     const scrollPositions = SCROLL_PANELS.map(selector => screen.querySelector(selector)?.scrollTop);
     const sameScreen = previousScreen === state.screen;
     previousScreen = state.screen;
@@ -152,8 +188,8 @@
     const dialog = state.leaveDraft ? renderDiscardDialog() : '';
     screen.innerHTML = renderScreen(state) + renderToast(state.toast, state.toastAct) + dialog;
     syncThemeToggle();
-    toolbar.inert = Boolean(state.leaveDraft);
-    focusAfterRender(sameScreen, focusedMenu);
+    toolbar.inert = Boolean(state.leaveDraft || state.exportDialog);
+    focusAfterRender(sameScreen, focusedMenu, focusedField);
 
     if (sameScreen) {
       SCROLL_PANELS.forEach((selector, index) => {
@@ -212,6 +248,7 @@
     state.fromImport = true;
     state.cvName = state.fileName.replace(/\.[^.]+$/, '');
     state.undo = [];
+    state.tplOpen = !state.tplClosedByUser;
     startCv();
     state.hist = state.hist.filter(id => id !== 'S1' && id !== 'S2');
     go('P3');
@@ -261,6 +298,7 @@
     state.fromImport = false;
     state.cvName = 'Mi CV';
     state.undo = [];
+    state.tplOpen = !state.tplClosedByUser;
     if (openPersonal) state.open = 'personal';
     startCv();
     go('P3');
@@ -313,6 +351,7 @@
     state.undo = [];
     state.fromImport = false;
     state.pendingExport = false;
+    state.exportDialog = false;
     state.exportErr = false;
     state.emailErr = false;
     state.toast = '';
@@ -331,7 +370,13 @@
 
   /* Acciones de edición */
   function toggleAccordion(section) {
-    state.open = state.open === section ? null : section;
+    if (section === 'tpl') {
+      // Cerrar la plantilla no toca el formulario abierto, y la decisión se respeta durante la sesión.
+      state.tplOpen = !state.tplOpen;
+      state.tplClosedByUser = !state.tplOpen;
+    } else {
+      state.open = state.open === section ? null : section;
+    }
     render();
     screen.querySelector(`[data-open="${section}"]`)?.focus({ preventScroll: true });
   }
@@ -458,12 +503,14 @@
     state.undo = [];
     state.editing = Number(index);
     state.draftBaseline = record;
+    state.tplOpen = false;
     go('P3');
   }
 
   function startCopy() {
     state.cvName += ' (copia)';
     state.undo = [];
+    state.tplOpen = false;
     state.fromImport = false;
     startCv();
     go('P3');
@@ -546,7 +593,7 @@
     state.pendingExport = false;
     state.loginReturn = ['P3', 'P4'].includes(state.screen) ? state.screen : null;
     state.loginSavesDraft = Boolean(state.loginReturn) && !isUntouchedNewCv();
-    state.loginErr = '';
+    clearLoginForm();
     go('S5');
   }
 
@@ -603,6 +650,7 @@
     } else {
       notify('Tu CV está listo. No se guardó en tu cuenta', null, EXPORT_TOAST_DURATION);
     }
+    screen.querySelector('[data-act="export"]')?.focus({ preventScroll: true });
   }
 
   function downloadSavedCv(index) {
@@ -627,26 +675,55 @@
       saveExport();
       finishExport(true);
     } else {
-      state.pendingExport = true;
-      state.loginReturn = null;
-      state.loginSavesDraft = false;
-      state.loginErr = '';
-      go('S5');
+      // Sin sesión no se navega al login: se ofrece descargar o guardar con el mismo peso.
+      state.exportDialog = true;
+      render();
     }
   }
 
+  function closeExportDialog() {
+    state.exportDialog = false;
+    render();
+    screen.querySelector('[data-act="export"]')?.focus({ preventScroll: true });
+  }
+
+  function exportWithLogin() {
+    state.exportDialog = false;
+    state.pendingExport = true;
+    state.loginReturn = null;
+    state.loginSavesDraft = false;
+    clearLoginForm();
+    go('S5');
+  }
+
+  function clearLoginForm() {
+    state.loginErrs = { mail: '', pass: '' };
+    state.loginForm = { mail: '', pass: '' };
+  }
+
+  // Cada campo muestra su propio error; el prototipo no simula credenciales incorrectas.
+  function validateLogin({ mail, pass }) {
+    let mailError = '';
+    if (!mail.trim()) mailError = 'Ingresá tu correo electrónico';
+    else if (!isValidEmail(mail.trim())) mailError = 'El correo no tiene un formato válido (ej: nombre@mail.com)';
+    return { mail: mailError, pass: pass ? '' : 'Ingresá tu contraseña' };
+  }
+
   function logIn() {
-    const email = document.getElementById('lgMail').value;
-    const password = document.getElementById('lgPass').value;
-    if (!isValidEmail(email) || !password) {
-      state.loginErr = 'Revisá el correo y la contraseña.';
+    state.loginForm = {
+      mail: document.getElementById('lgMail').value,
+      pass: document.getElementById('lgPass').value,
+    };
+    state.loginErrs = validateLogin(state.loginForm);
+    if (state.loginErrs.mail || state.loginErrs.pass) {
       render();
+      document.getElementById(state.loginErrs.mail ? 'lgMail' : 'lgPass').focus();
       return;
     }
 
     state.logged = true;
     sessionToggle.checked = true;
-    state.loginErr = '';
+    clearLoginForm();
     if (state.pendingExport) {
       saveExport();
       state.pendingExport = false;
@@ -660,6 +737,10 @@
 
   function exportWithoutSaving() {
     state.pendingExport = false;
+    if (state.exportDialog) {
+      state.exportDialog = false;
+      render();
+    }
     finishExport(false);
   }
 
@@ -697,6 +778,8 @@
     export: exportCv,
     login: logIn,
     noSave: exportWithoutSaving,
+    exportLogin: exportWithLogin,
+    exportClose: closeExportDialog,
     toMyCvs: () => go('P5'),
   };
 
@@ -727,7 +810,35 @@
   const clickAttributes = Object.keys(clickHandlers);
   const clickSelector = clickAttributes.map(attribute => `[data-${attribute}]`).join(',');
 
+  /* Ayuda del nombre de las tarjetas: se abre con clic, toque o foco de teclado, y se cierra con Escape o clic afuera */
+  function setHelp(button, open) {
+    const popover = document.getElementById(button.getAttribute('aria-controls'));
+    if (!popover) return;
+    button.setAttribute('aria-expanded', String(open));
+    popover.hidden = !open;
+  }
+
+  function closeHelp(except) {
+    screen.querySelectorAll('[data-help][aria-expanded="true"]').forEach(button => {
+      if (button !== except) setHelp(button, false);
+    });
+  }
+
   function handleClick(event) {
+    if (event.target.closest('.help-pop')) return;
+    const helpButton = event.target.closest('[data-help]');
+    if (helpButton) {
+      closeHelp(helpButton);
+      setHelp(helpButton, helpButton.getAttribute('aria-expanded') !== 'true');
+      return;
+    }
+
+    // Clic sobre el fondo del diálogo de descarga: se cierra sin perder nada.
+    if (state.exportDialog && event.target.classList.contains('modal-back')) {
+      closeExportDialog();
+      return;
+    }
+
     const control = event.target.closest(clickSelector);
     const menuAction = control && (control.hasAttribute('data-menu') || control.closest('[data-inmenu]'));
     if (state.menu != null && !menuAction) {
@@ -746,14 +857,24 @@
     const field = input.closest('.field');
     const message = field.querySelector('.errmsg');
     field.classList.toggle('err', invalid);
+    // Conserva las ayudas visibles que ya describen el campo y solo suma o quita el error.
+    const descriptions = (input.getAttribute('aria-describedby') || '').split(' ')
+      .filter(id => id && id !== message.id);
     if (invalid) {
       input.setAttribute('aria-invalid', 'true');
-      input.setAttribute('aria-describedby', message.id);
+      descriptions.push(message.id);
     } else {
       input.removeAttribute('aria-invalid');
-      input.removeAttribute('aria-describedby');
     }
+    if (descriptions.length) input.setAttribute('aria-describedby', descriptions.join(' '));
+    else input.removeAttribute('aria-describedby');
     message.hidden = !invalid;
+  }
+
+  function syncCardTitle(title, value) {
+    if (!title) return;
+    title.textContent = value || UNNAMED_LABEL;
+    title.classList.toggle('is-unnamed', !value);
   }
 
   function handleInput({ target: input }) {
@@ -771,8 +892,18 @@
       markSaving();
     }
     if (input.dataset.ctitle !== undefined) {
-      const title = document.getElementById('ct' + input.dataset.ctitle);
-      if (title) title.textContent = input.value || '(sin nombre)';
+      syncCardTitle(document.getElementById('ct' + input.dataset.ctitle), input.value);
+    }
+    if (input.dataset.titleTarget) {
+      syncCardTitle(document.getElementById(input.dataset.titleTarget), input.value);
+    }
+    if (input.id === 'lgMail' || input.id === 'lgPass') {
+      const key = input.id === 'lgMail' ? 'mail' : 'pass';
+      state.loginForm[key] = input.value;
+      if (state.loginErrs[key]) {
+        state.loginErrs[key] = '';
+        showFieldValidity(input, false);
+      }
     }
     if (input.id === 'cvName') {
       state.cvName = input.value;
@@ -798,12 +929,20 @@
     if (input.id === 'photoFile' && input.files[0]) readPhoto(input.files[0]);
     if (input.id === 'tplSel') setTemplate(input.value);
 
-    const { tog, hide, chide } = input.dataset;
+    const { tog, hide, chide, current } = input.dataset;
     if (tog) {
       const [section, index] = tog.split('.');
       snapshot();
       state.data[section][index].on = input.checked;
       refreshEditor();
+      document.getElementById(input.id)?.focus();
+    } else if (current) {
+      // La casilla reemplaza escribir «Actual»: guarda ese valor o limpia la fecha y lleva el foco al campo.
+      const [section, index] = current.split('.');
+      snapshot();
+      state.data[section][index].h = input.checked ? CURRENT_END : '';
+      refreshEditor();
+      document.getElementById(input.checked ? input.id : `${current}.h`)?.focus();
     } else if (hide) {
       snapshot();
       state.data.hidden[hide] = input.checked;
@@ -816,6 +955,10 @@
   }
 
   screen.addEventListener('click', handleClick);
+  // Un clic en cualquier otro lugar del documento cierra la ayuda abierta.
+  document.addEventListener('click', ({ target }) => {
+    if (!target.closest('[data-help], .help-pop')) closeHelp();
+  });
   // Los formularios son semánticos, pero la acción la resuelve el clic del botón de envío.
   screen.addEventListener('submit', event => event.preventDefault());
   screen.addEventListener('input', handleInput);
@@ -823,6 +966,14 @@
   screen.addEventListener('focusout', handleFocusOut);
   screen.addEventListener('focusin', ({ target }) => {
     if (target.dataset.f) recordedTypingSnapshot = false;
+    // Con teclado, la ayuda se muestra al llegar al botón; con mouse o toque la abre el clic.
+    if (target.dataset.help && target.matches(':focus-visible')) {
+      closeHelp(target);
+      setHelp(target, true);
+    }
+  });
+  screen.addEventListener('focusout', ({ target, relatedTarget }) => {
+    if (target.dataset.help && !target.closest('.help-anchor').contains(relatedTarget)) setHelp(target, false);
   });
   screen.addEventListener('dragover', event => {
     if (event.target.closest('#drop')) event.preventDefault();
@@ -833,9 +984,18 @@
     startImport(event.dataTransfer.files[0]?.name ?? 'mi-cv.pdf');
   });
   document.addEventListener('keydown', event => {
-    if (event.key === 'Escape' && state.leaveDraft) {
+    if (event.key !== 'Escape') return;
+    const openHelp = screen.querySelector('[data-help][aria-expanded="true"]');
+    if (openHelp) {
+      event.preventDefault();
+      setHelp(openHelp, false);
+      openHelp.focus();
+    } else if (state.leaveDraft) {
       event.preventDefault();
       stayInDraft();
+    } else if (state.exportDialog) {
+      event.preventDefault();
+      closeExportDialog();
     }
   });
 

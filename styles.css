@@ -157,7 +157,7 @@ body {
   font: 400 var(--text-body)/1.5 var(--font-body);
 }
 
-:where(.helper, .login-actions, .login-intro, .review-note, .hint, .empty-state-copy, .record-meta) {
+:where(.helper, .login-actions, .login-intro, .review-note, .hint, .empty-state-copy, .record-meta, .field-help, .print-note) {
   margin: 0;
 }
 
@@ -237,7 +237,7 @@ input[type="checkbox"] {
 }
 
 .muted, .helper, .section-intro, .choice-description, .template-description,
-.field-group-label, .review-note, .record-meta, .empty-state-copy {
+.field-group-label, .review-note, .record-meta, .empty-state-copy, .field-help, .print-note, .summary-hidden {
   color: var(--color-text-muted);
 }
 
@@ -246,7 +246,7 @@ input[type="checkbox"] {
   line-height: var(--line-height-caption);
 }
 
-.helper, .small-text, .review-note, .checkbox-row, .field-group-label {
+.helper, .small-text, .review-note, .checkbox-row, .field-group-label, .field-help, .print-note, .summary-hidden {
   font-size: var(--text-label);
   line-height: var(--line-height-label);
 }
@@ -368,13 +368,16 @@ input[type="checkbox"] {
   min-block-size: 1.5rem;
 }
 
-/* La casilla de cada elemento mide 16 px, pero su zona clickeable llega a 24 px. */
-.item-toggle {
-  display: inline-grid;
-  flex: none;
-  place-items: center;
-  inline-size: 1.5rem;
-  block-size: 1.5rem;
+/* La casilla de cada elemento mide 16 px, pero su etiqueta lleva la zona clickeable a 44 px de alto. */
+.item-include {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-block-size: var(--control-height);
+  padding-inline: var(--space-2) var(--space-3);
+  border-inline-end: 1px solid var(--color-border-default);
+  color: var(--color-text-default);
+  font-weight: 600;
   cursor: pointer;
 }
 
@@ -755,6 +758,11 @@ body {
   font-size: var(--text-label);
 }
 
+.login-secondary {
+  width: 100%;
+  margin-top: var(--space-3);
+}
+
 .login-divider {
   margin: var(--space-4) 0;
   border: 0;
@@ -815,7 +823,24 @@ body {
   margin-inline-end: var(--space-1);
 }
 
-.form-error, .field-group-label, .review-note {
+/* Ayudas visibles debajo de un campo o grupo: no desaparecen al escribir, como el placeholder. */
+.field-help {
+  margin-block-start: calc(var(--space-1) * -.5);
+}
+
+.link-group {
+  margin-bottom: var(--space-4);
+}
+
+.link-group .field {
+  margin-bottom: var(--space-3);
+}
+
+.print-note {
+  margin-block-start: var(--space-3);
+}
+
+.field-group-label, .review-note {
   margin-bottom: var(--space-2);
 }
 
@@ -874,6 +899,18 @@ body {
 
 .dialog-copy {
   margin: 0 0 var(--space-2);
+}
+
+/* Las dos salidas del diálogo de descarga comparten estilo, tamaño y jerarquía. */
+.modal:has(.dialog-choice) {
+  width: min(100%, 32rem);
+}
+
+.dialog-choice {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-3);
+  margin-block-start: var(--space-4);
 }
 
 .modal .actions {
@@ -1138,24 +1175,21 @@ body {
   max-height: clamp(28rem, calc(100svh - 10rem), 60rem);
 }
 
+/* Resumen de solo lectura: texto plano, sin casillas ni estados de interacción. */
 .section-summary {
   display: grid;
   gap: var(--space-1);
-  margin: 0 0 var(--space-4);
+  margin: 0 0 var(--space-2);
   padding: 0;
   list-style: none;
 }
 
-.section-summary li {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: var(--space-1) var(--space-2);
+.section-summary-empty {
+  margin: 0 0 var(--space-2);
 }
 
-.section-summary .icon {
-  align-self: center;
-  color: var(--color-action-secondary-text);
+.summary-hidden {
+  margin: 0 0 var(--space-4);
 }
 
 .acc, .item, .cfield {
@@ -1239,8 +1273,15 @@ body {
   background: var(--color-background-alternate);
 }
 
-.item.off .grow {
+.item.off .item-name {
   color: var(--color-text-muted);
+}
+
+/* Estado vacío: atenuado y en cursiva para que no parezca un control. */
+.is-unnamed, .item-name.is-unnamed {
+  color: var(--color-text-muted);
+  font-style: italic;
+  font-weight: 400;
 }
 
 .item-h, .photo-row {
@@ -1251,13 +1292,94 @@ body {
 }
 
 .item-h {
+  position: relative;
+  justify-content: space-between;
   margin-bottom: var(--space-2);
   font-size: var(--text-label);
 }
 
-.item-h .grow {
-  flex: 1;
+.item-title {
+  display: flex;
+  flex: 1 1 8rem;
+  align-items: center;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.item-name {
+  min-width: 0;
+  overflow-wrap: anywhere;
   font-weight: 600;
+}
+
+.item-controls, .item-tools {
+  display: flex;
+  align-items: center;
+}
+
+.item-controls {
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-inline-start: auto;
+}
+
+.item-tools {
+  gap: var(--space-1);
+}
+
+.help-btn {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  inline-size: 1.75rem;
+  block-size: 1.75rem;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--color-action-secondary-text);
+  transition: background-color var(--transition-ui);
+}
+
+.help-btn:hover, .help-btn[aria-expanded="true"] {
+  background: var(--color-background-selected);
+}
+
+.help-btn .icon {
+  inline-size: 1rem;
+  block-size: 1rem;
+}
+
+/* El globo ocupa el ancho de la tarjeta para no salirse del panel lateral. */
+.help-pop {
+  position: absolute;
+  inset-block-start: calc(100% + var(--space-1));
+  inset-inline: 0;
+  z-index: 5;
+  display: block;
+  padding: var(--space-3);
+  border: 1px solid var(--color-border-input);
+  border-radius: var(--radius-input);
+  background: var(--color-background-surface);
+  box-shadow: var(--shadow-raised);
+  color: var(--color-text-default);
+  font-weight: 400;
+}
+
+.help-pop[hidden] {
+  display: none;
+}
+
+.end-date {
+  min-width: 0;
+}
+
+.end-date .field {
+  margin-bottom: var(--space-2);
+}
+
+.current-row {
+  margin-bottom: var(--space-4);
 }
 
 .row2, .cfield {
@@ -1267,6 +1389,7 @@ body {
 
 .row2 {
   grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
 }
 
 .cfield {
@@ -1355,10 +1478,11 @@ body {
 }
 
 /* Selector de plantillas y siluetas de documentos */
+/* Alto acotado con scroll propio: con el panel abierto, «Datos personales» sigue a la vista. */
 .tpl-list {
   display: grid;
   gap: var(--space-2);
-  max-height: min(25rem, 65vh);
+  max-height: min(25rem, 40svh);
   overflow-y: auto;
 }
 
@@ -2016,8 +2140,22 @@ body {
     line-height: var(--line-height-h2);
   }
 
-  .choice-grid, .row2 {
+  .choice-grid, .row2, .dialog-choice {
     grid-template-columns: minmax(0, 1fr);
+  }
+
+  /* En pantallas muy angostas la casilla conserva su nombre accesible y el title, sin el texto visible. */
+  .item-include-text {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+
+  .item-include {
+    padding-inline: var(--space-3);
   }
 
   .collection-heading h1 {

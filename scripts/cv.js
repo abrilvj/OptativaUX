@@ -1,6 +1,10 @@
 const cvModel = (() => {
   const DEFAULT_TEMPLATE = 'harvard';
   const TRASH_RETENTION_DAYS = 30;
+  // Valor guardado en la fecha de fin cuando el trabajo, el estudio o el proyecto sigue en curso.
+  const CURRENT_END = 'Actual';
+  // Nombre que se muestra cuando una tarjeta o sección todavía no tiene título.
+  const UNNAMED_LABEL = '(sin nombre)';
 
   const blankData = () => ({
     personal: {
@@ -55,17 +59,19 @@ const cvModel = (() => {
       },
     },
     startDate: {
-      message: 'Ingresá una fecha en formato mm/aaaa, por ejemplo 03/2024.',
-      accepts: isMonthYear,
+      message: 'Ingresá un año (2023) o mes y año (03/2023).',
+      accepts: isYearOrMonthYear,
     },
+    // «Actual» lo guarda la casilla de trabajo o estudio en curso; ya no se escribe a mano.
     endDate: {
-      message: 'Ingresá una fecha en formato mm/aaaa, por ejemplo 03/2024, o escribí «Actual».',
-      accepts: value => isMonthYear(value) || value === 'Actual',
+      message: 'Ingresá un año (2023) o mes y año (03/2023).',
+      accepts: value => isYearOrMonthYear(value) || value === CURRENT_END,
     },
   };
 
-  function isMonthYear(value) {
-    return /^(0[1-9]|1[0-2])\/\d{4}$/.test(value) && !value.endsWith('/0000');
+  // Acepta aaaa o mm/aaaa, sin año 0000 ni meses fuera de 01–12.
+  function isYearOrMonthYear(value) {
+    return /^((0[1-9]|1[0-2])\/)?\d{4}$/.test(value) && !value.endsWith('0000');
   }
 
   function invalidFieldValue(rule, value) {
@@ -91,6 +97,13 @@ const cvModel = (() => {
     exp: ['Empresa / Organización', 'Cargo', 'Responsabilidades y logros'],
     edu: ['Institución', 'Título', 'Descripción / logros'],
     proy: ['Nombre del proyecto', 'Rol', 'Descripción'],
+  };
+
+  // Etiqueta de la casilla que marca la fecha de fin como «Actualidad».
+  const currentLabels = {
+    exp: 'Trabajo actual',
+    edu: 'Lo estoy cursando',
+    proy: 'Proyecto en curso',
   };
 
   function getTemplateName(templateId) {
@@ -130,8 +143,8 @@ const cvModel = (() => {
   }
 
   return {
-    DEFAULT_TEMPLATE, TRASH_RETENTION_DAYS,
-    blankData, sampleData, templates, sections, entryLabels, getTemplateName, fieldRules,
+    DEFAULT_TEMPLATE, TRASH_RETENTION_DAYS, CURRENT_END, UNNAMED_LABEL,
+    blankData, sampleData, templates, sections, entryLabels, currentLabels, getTemplateName, fieldRules,
     invalidFieldValue, isValidEmail, firstInvalidExportField, serializeCv, hasDraftChanges,
   };
 })();

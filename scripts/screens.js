@@ -1,5 +1,8 @@
 const screens = (() => {
-  const { DEFAULT_TEMPLATE, TRASH_RETENTION_DAYS, templates, sections, entryLabels, getTemplateName } = cvModel;
+  const {
+    DEFAULT_TEMPLATE, TRASH_RETENTION_DAYS, CURRENT_END, UNNAMED_LABEL,
+    templates, sections, entryLabels, currentLabels, getTemplateName,
+  } = cvModel;
   const {
     escapeHtml, renderAccordion, renderDialog, renderField, renderFilePicker, renderIcon,
     renderNavigation, renderPhoto, renderPreviewPanel, renderRecordDetails, renderSaveStatus, renderStateArt,
@@ -94,9 +97,10 @@ const screens = (() => {
         <div class="template-description">${description}</div>
       </button>`;
     }).join('');
+    // La plantilla abre y cierra por su cuenta, así queda visible junto a «Datos personales».
     return renderAccordion(state.open, {
       key: 'tpl', title: 'Plantilla', detail: getTemplateName(currentTemplate),
-      body: cards, panelClass: 'tpl-list', compact: true,
+      body: cards, panelClass: 'tpl-list', compact: true, open: state.tplOpen,
     });
   }
 
@@ -128,6 +132,7 @@ const screens = (() => {
       )).join('');
       body = `${renderField(`custom.${index}.title`, 'Nombre de la sección *', section.title, {
         placeholder: 'ej: Voluntariado, Publicaciones, Premios', titleIndex: index,
+        help: 'Es el título que aparece en tu CV, por ejemplo «Voluntariado».',
       })}
       <label class="checkbox-row"><input type="checkbox" data-chide="${index}" ${section.hidden ? 'checked' : ''}> Ocultar esta sección en el CV</label>
       <div class="field-group-label">CAMPOS</div>
@@ -139,8 +144,8 @@ const screens = (() => {
     }
 
     return renderAccordion(state.open, {
-      key, title: escapeHtml(section.title) || '(sin nombre)', detail: `${detail} · personalizada`,
-      body, titleId: `ct${index}`,
+      key, title: escapeHtml(section.title) || UNNAMED_LABEL, detail: `${detail} · personalizada`,
+      body, titleId: `ct${index}`, titleEmpty: !section.title,
     });
   }
   renderers.P3 = state => `${renderNavigation(state.logged, 'crear')}
@@ -148,7 +153,7 @@ const screens = (() => {
    <header class="edhead">
     <h1 class="sr-only">Editá tu CV</h1>
     <button class="btn sm ghost with-icon" data-act="home">${renderIcon('arrow-left')} Volver</button>
-    <label class="version-name"><span class="sr-only">Nombre de esta versión</span><input id="cvName" value="${escapeHtml(state.cvName)}" placeholder="Nombre de esta versión" title="Nombre de esta versión"></label>
+    <label class="version-name"><span class="sr-only">Nombre de esta versión</span><input id="cvName" value="${escapeHtml(state.cvName)}" placeholder="Nombre de esta versión" title="Nombre de esta versión" spellcheck="true" lang="es"></label>
     <div class="editor-actions">
      <span class="saveind" id="saveInd" role="status">${renderSaveStatus(state)}</span>
      ${state.logged ? '' : '<button class="link save-account" data-act="toLogin">Guardar en tu cuenta</button>'}
@@ -171,7 +176,8 @@ const screens = (() => {
     let body='';
     if(open){
       if(k==='personal'){
-        const f=[['nombre','Nombre completo'],['titulo','Título profesional'],['correo','Correo electrónico'],['telefono','Teléfono'],['ubicacion','Ubicación'],['web','Sitio web'],['linkedin','LinkedIn'],['github','GitHub']];
+        const textFields=[['nombre','Nombre completo'],['titulo','Título profesional']];
+        const linkFields=[['web','Sitio web','www.tusitio.com'],['linkedin','LinkedIn','linkedin.com/in/tu-usuario'],['github','GitHub','github.com/tu-usuario']];
         const foto = d.personal.foto;
         body=`<div class="field"><label for="photoFile">Foto (opcional)</label></div>
           <div class="photo-row"><div class="photo-box ${foto?'has':''}">${renderPhoto(foto)}</div>
@@ -179,77 +185,156 @@ const screens = (() => {
             ${renderFilePicker('photoFile', 'image/*', foto ? 'Cambiar foto' : 'Subir foto')}
             ${foto?'<button class="caption link" data-act="photoDel">Quitar foto</button>':'<button class="caption link" data-act="photoSample">Usar foto de ejemplo</button>'}</div></div>
           <p class="hint">JPG o PNG, cuadrada. Es opcional: muchas ofertas y filtros ATS prefieren CVs sin foto.</p>`+
-          f.map(([n,l])=>n === 'telefono' ? renderField('personal.telefono', l, d.personal.telefono, { rule: 'phone' }) : `<div class="field ${n==='correo'&&state.emailErr?'err':''}"><label for="personal.${n}">${l}</label><input id="personal.${n}" data-f="personal.${n}" value="${escapeHtml(d.personal[n])}" ${n==='correo'?'type="email" data-email':''} ${n==='correo'&&state.emailErr?'aria-invalid="true" aria-describedby="email-error"':''}>
-          ${n==='correo'?`<span class="errmsg" id="email-error"${state.emailErr?'':' hidden'}>${renderIcon('circle-alert')} El correo no tiene un formato válido (ej: nombre@mail.com)</span>`:''}</div>`).join('')+
+          // renderField decide el corrector ortográfico nativo: activo en texto libre, apagado en correo, teléfono y enlaces.
+          textFields.map(([n,l])=>renderField(`personal.${n}`, l, d.personal[n])).join('')+
+          renderField('personal.correo', 'Correo electrónico', d.personal.correo, { emailError: state.emailErr })+
+          renderField('personal.telefono', 'Teléfono', d.personal.telefono, { rule: 'phone' })+
+          renderField('personal.ubicacion', 'Ubicación', d.personal.ubicacion)+
+          `<div class="link-group" role="group" aria-label="Enlaces">
+            ${linkFields.map(([n,l,example])=>renderField(`personal.${n}`, l, d.personal[n], { link: true, placeholder: example, describedBy: 'links-help' })).join('')}
+            <p class="field-help" id="links-help">Opcionales. Pegá el enlace de tu perfil tal como aparece en el navegador.</p>
+          </div>`+
           `${renderField(`personal.resumen`, "Resumen profesional", d.personal.resumen, { multiline: true })}
            <p class="hint">Ayuda: 2–3 líneas con tu perfil y lo que buscás. Este dato casi no cambia entre versiones.</p>`;
       } else if(k==='skills'){
         body=renderSectionVisibility(state, k)+[['tecnicas','Habilidades técnicas'],['idiomas','Idiomas'],['certs','Certificaciones y licencias']].map(([name, label]) => renderField(`skills.${name}`, label, d.skills[name])).join('')+
           `<p class="hint">Separá con comas. Priorizá las que pide la oferta.</p>`;
       } else {
-        const L=entryLabels[k];
         body=renderSectionVisibility(state, k)+(d[k].length?'':`<p class="hint">Todavía no agregaste ninguna. Podés agregar varias y elegir cuáles incluir en cada versión.</p>`)+
-        d[k].map((it,i)=>`<div class="item ${it.on?'':'off'}" role="group" aria-labelledby="item-${k}-${i}">
-          <div class="item-h"><label class="item-toggle" title="Incluir en esta versión"><input type="checkbox" data-tog="${k}.${i}" ${it.on?'checked':''} aria-label="Incluir en esta versión"></label>
-           <span class="grow" id="item-${k}-${i}">${escapeHtml(it.a)||'(sin nombre)'}</span>
-           <button class="ic" data-mv="${k}.${i}.-1" aria-label="Subir elemento" title="Subir elemento" ${i?'':'disabled'}>${renderIcon('arrow-up')}</button>
-           <button class="ic" data-mv="${k}.${i}.1" aria-label="Bajar elemento" title="Bajar elemento" ${i<d[k].length-1?'':'disabled'}>${renderIcon('arrow-down')}</button>
-           <button class="ic" data-del="${k}.${i}" aria-label="Eliminar elemento" title="Eliminar elemento">${renderIcon('trash-2')}</button></div>
-          ${renderField(`${k}.${i}.a`, L[0], it.a)}
-          ${renderField(`${k}.${i}.b`, L[1], it.b)}
-          <div class="row2">${renderField(`${k}.${i}.d`, "Inicio", it.d, { placeholder: "mm/aaaa", rule: 'startDate' })}
-          ${renderField(`${k}.${i}.h`, "Finalización", it.h, { placeholder: "mm/aaaa o Actual", rule: 'endDate' })}</div>
-          ${renderField(`${k}.${i}.t`, L[2], it.t, { multiline: true })}</div>`).join('')+
+        d[k].map((it,i)=>renderEntryCard(k, it, i, d[k].length)).join('')+
         `<div class="actions"><button class="btn sm with-icon" data-add="${k}">${renderIcon('plus')} Añadir ${t.toLowerCase()==='experiencia'?'experiencia':t.toLowerCase()==='educación'?'educación':'proyecto'}</button>
          ${d[k].length>1?`<button class="caption link" data-sort="${k}">Ordenar por fecha</button>`:''}</div>`;
       }
     }
     return renderAccordion(state.open, { key: k, title: t, detail: count, body });
   }
+  // El nombre de la tarjeta sale del primer campo; la casilla de inclusión va con los controles de la derecha.
+  function renderEntryCard(k, it, i, count){
+    const L=entryLabels[k];
+    const nameId=`item-${k}-${i}`;
+    const helpId=`help-${k}-${i}`;
+    const current=it.h===CURRENT_END;
+    const endField = current
+      ? renderField(`${k}.${i}.h`, 'Finalización', 'Actualidad', { disabled: true, spellcheck: false })
+      : renderField(`${k}.${i}.h`, 'Finalización', it.h, { placeholder: 'aaaa o mm/aaaa', rule: 'endDate' });
+    return `<div class="item ${it.on?'':'off'}" role="group" aria-labelledby="${nameId}">
+      <div class="item-h">
+       <div class="item-title">
+        <span class="item-name${it.a?'':' is-unnamed'}" id="${nameId}">${escapeHtml(it.a)||UNNAMED_LABEL}</span>
+        <span class="help-anchor">
+         <button type="button" class="help-btn" data-help="${helpId}" aria-label="¿Qué es este nombre?" aria-expanded="false" aria-controls="${helpId}" title="¿Qué es este nombre?">${renderIcon('circle-help')}</button>
+         <span class="help-pop" id="${helpId}" hidden>Es el nombre de la tarjeta. Se toma del primer campo (por ejemplo, la empresa) y sirve para que la reconozcas en la lista.</span>
+        </span>
+       </div>
+       <div class="item-controls">
+        <label class="item-include" title="Incluir en el CV"><input type="checkbox" id="tog-${k}-${i}" data-tog="${k}.${i}" ${it.on?'checked':''} aria-label="Incluir en el CV"><span class="item-include-text">Incluir en el CV</span></label>
+        <span class="item-tools">
+         <button class="ic" data-mv="${k}.${i}.-1" aria-label="Subir elemento" title="Subir elemento" ${i?'':'disabled'}>${renderIcon('arrow-up')}</button>
+         <button class="ic" data-mv="${k}.${i}.1" aria-label="Bajar elemento" title="Bajar elemento" ${i<count-1?'':'disabled'}>${renderIcon('arrow-down')}</button>
+         <button class="ic" data-del="${k}.${i}" aria-label="Eliminar elemento" title="Eliminar elemento">${renderIcon('trash-2')}</button>
+        </span>
+       </div>
+      </div>
+      ${renderField(`${k}.${i}.a`, L[0], it.a, { titleTarget: nameId })}
+      ${renderField(`${k}.${i}.b`, L[1], it.b)}
+      <div class="row2">${renderField(`${k}.${i}.d`, 'Inicio', it.d, { placeholder: 'aaaa o mm/aaaa', rule: 'startDate' })}
+       <div class="end-date">${endField}
+        <label class="checkbox-row current-row"><input type="checkbox" id="cur-${k}-${i}" data-current="${k}.${i}" ${current?'checked':''}> ${currentLabels[k]}</label>
+       </div></div>
+      ${renderField(`${k}.${i}.t`, L[2], it.t, { multiline: true })}</div>`;
+  }
   function renderSectionVisibility(state, k){
     return `<label class="checkbox-row"><input type="checkbox" data-hide="${k}" ${state.data.hidden[k]?'checked':''}> Ocultar esta sección en el CV</label>`
   }
 
+  const PRINT_NOTE = 'Se va a abrir la ventana de impresión de tu navegador: elegí «Guardar como PDF» como destino.';
+
+  // Resumen de solo lectura: las secciones incluidas como texto y las ocultas en una sola línea.
+  function renderReviewSummary(d) {
+    const included = [];
+    const hidden = [];
+    sections.slice(1).forEach(([k, t]) => {
+      if (d.hidden[k]) {
+        hidden.push(t);
+      } else if (k === 'skills') {
+        included.push(t);
+      } else {
+        const total = d[k].length;
+        const count = total ? `${d[k].filter(i => i.on).length} de ${total} incluida${total === 1 ? '' : 's'}` : 'sin elementos';
+        included.push(`${t} <span class="muted">· ${count}</span>`);
+      }
+    });
+    (d.custom || []).forEach(c => {
+      const name = escapeHtml(c.title) || UNNAMED_LABEL;
+      (c.hidden ? hidden : included).push(name);
+    });
+    const rows = included.length
+      ? `<ul class="section-summary" aria-labelledby="summary-title">${included.map(row => `<li>${row}</li>`).join('')}</ul>`
+      : '<p class="section-summary-empty">Solo tus datos personales.</p>';
+    const excluded = hidden.length
+      ? `<p class="summary-hidden">No se incluyen en el PDF: ${hidden.join(', ')}</p>`
+      : '';
+    return `<h2 id="summary-title">Qué incluye tu CV</h2>${rows}${excluded}`;
+  }
+
+  // Sin sesión, «Descargar PDF» abre esta elección con dos opciones de igual peso.
+  function renderExportDialog() {
+    return renderDialog(`<button class="close" aria-label="Cerrar" data-act="exportClose" title="Cerrar">${renderIcon('x')}</button>
+      <h2 id="dialog-title">Tu CV está listo</h2>
+      <p class="dialog-copy" id="dialog-desc">Si lo guardás en tu cuenta, vas a tener todas tus versiones en un solo lugar y podés editarlas cuando quieras. Si preferís no guardarlo, se descarga igual: no perdés nada de lo que cargaste.</p>
+      <div class="dialog-choice">
+        <button class="btn" data-act="noSave">Descargar sin guardar</button>
+        <button class="btn" data-act="exportLogin">Guardar en mi cuenta</button>
+      </div>
+      <p class="print-note">${PRINT_NOTE}</p>`, { describedBy: 'dialog-desc' });
+  }
+
   renderers.P4 = state => {
     const d=state.data;
-    const sum=sections.slice(1).map(([k,t])=>{
-      const indicator = renderIcon(d.hidden[k] ? 'square' : 'square-check');
-      if(d.hidden[k]) return `<li>${indicator} <span>${t} <span class="muted">— oculta</span></span></li>`;
-      if(k==='skills') return `<li>${indicator} <span>${t}</span></li>`;
-      return `<li>${indicator} <span>${t} <span class="muted">— ${d[k].filter(i=>i.on).length} de ${d[k].length}</span></span></li>`;
-    }).join('') + (d.custom || []).map(c => `
-      <li>${renderIcon(c.hidden ? 'square' : 'square-check')}
-        <span>${escapeHtml(c.title) || '(sin nombre)'} <span class="muted">— ${c.hidden ? 'oculta' : 'personalizada'}</span></span>
-      </li>`).join('');
     return `${renderNavigation(state.logged, 'crear')}
    <main class="review">
     <form class="review-form" novalidate>
      <h1>Revisar y exportar</h1>
-     <div class="field ${state.exportErr?'err':''}"><label for="expName">Nombre de esta versión *</label><input id="expName" ${state.exportErr?'aria-invalid="true" aria-describedby="export-error"':''} value="${escapeHtml(state.cvName)}" placeholder="ej: CV – Backend Empresa X">
+     <div class="field ${state.exportErr?'err':''}"><label for="expName">Nombre de esta versión *</label><input id="expName" spellcheck="true" lang="es" ${state.exportErr?'aria-invalid="true" aria-describedby="export-error"':''} value="${escapeHtml(state.cvName)}" placeholder="ej: CV – Backend Empresa X">
       ${state.exportErr ? `<span class="errmsg" id="export-error">${renderIcon('circle-alert')} Poné un nombre para identificar esta versión en Mis CV</span>` : ''}</div>
      <div class="field"><label for="tplSel">Plantilla</label><select id="tplSel">${templates.map(([k,n])=>`<option value="${k}" ${k===(d.tpl||'harvard')?'selected':''}>${n}</option>`).join('')}</select></div>
-     <h2>Secciones incluidas</h2>
-     <ul class="section-summary">${sum}</ul>
+     ${renderReviewSummary(d)}
      <ul class="hint feature-list"><li class="with-icon">${renderIcon('check')} Texto seleccionable compatible con filtros ATS</li><li class="with-icon">${renderIcon('check')} Correo y enlaces clickeables en el PDF</li></ul>
-     ${state.logged?'':'<p class="review-note">Para guardar esta versión en Mis CV te vamos a pedir iniciar sesión.</p>'}
-     <div class="actions"><button type="button" class="btn with-icon" data-go="P3">${renderIcon('arrow-left')} Volver a editar</button><button type="submit" class="btn pri with-icon" data-act="export">${renderIcon('download')} Descargar PDF</button></div>
+     ${state.logged?'':'<p class="review-note">Podés descargarlo sin crear cuenta. Si querés guardarlo en Mis CVs, vas a poder iniciar sesión.</p>'}
+     <div class="actions"><button type="button" class="btn with-icon" data-go="P3">${renderIcon('arrow-left')} Volver a editar</button><button type="submit" class="btn pri with-icon" data-act="export" aria-describedby="print-note">${renderIcon('download')} Descargar PDF</button></div>
+     <p class="print-note" id="print-note">${PRINT_NOTE}</p>
     </form>
     ${renderPreviewPanel(state.data, 'Así se va a ver tu PDF')}
-   </main>`
+   </main>
+   ${state.exportDialog ? renderExportDialog() : ''}`
   };
 
-  renderers.S5 = state => `${renderNavigation(state.logged)}
+  function renderLoginField(id, label, value, error, attributes) {
+    const errorId = `${id}-error`;
+    return `<div class="field${error ? ' err' : ''}"><label for="${id}">${label}</label>
+      <input id="${id}" value="${escapeHtml(value)}" ${attributes} spellcheck="false" autocorrect="off" autocapitalize="off"${error ? ` aria-invalid="true" aria-describedby="${errorId}"` : ''}>
+      <span class="errmsg" id="${errorId}"${error ? '' : ' hidden'}>${renderIcon('circle-alert')} <span class="errmsg-text">${error}</span></span></div>`;
+  }
+
+  renderers.S5 = state => {
+    const intro = state.pendingExport
+      ? 'Tu CV sigue acá. Al iniciar sesión se guarda en Mis CVs y se descarga.'
+      : state.loginSavesDraft
+        ? 'Así guardamos <b>'+escapeHtml(state.cvName)+'</b> en Mis CV y podés editarlo desde cualquier dispositivo.'
+        : state.loginReturn ? 'Después seguís con tu CV donde lo dejaste.' : 'Accedé a tus versiones guardadas.';
+    const { mail: mailError, pass: passError } = state.loginErrs;
+    return `${renderNavigation(state.logged)}
    <main class="center-panel">
     <form class="login-card" novalidate>
      <h1>Iniciá sesión para guardar</h1>
-     <p class="login-intro">${state.pendingExport||state.loginSavesDraft?'Así guardamos <b>'+escapeHtml(state.cvName)+'</b> en Mis CV y podés editarlo desde cualquier dispositivo.':state.loginReturn?'Después seguís con tu CV donde lo dejaste.':'Accedé a tus versiones guardadas.'}</p>
-     ${state.loginErr?`<div class="form-error errmsg" id="login-error" role="alert">${renderIcon('circle-alert')} ${state.loginErr}</div>`:''}
-     <div class="field ${state.loginErr?'err':''}"><label for="lgMail">Correo electrónico</label><input id="lgMail" ${state.loginErr?'aria-invalid="true" aria-describedby="login-error"':''} type="email" autocomplete="email" placeholder="nombre@mail.com"></div>
-     <div class="field ${state.loginErr?'err':''}"><label for="lgPass">Contraseña</label><input id="lgPass" ${state.loginErr?'aria-invalid="true" aria-describedby="login-error"':''} type="password" autocomplete="current-password"></div>
+     <p class="login-intro">${intro}</p>
+     ${renderLoginField('lgMail', 'Correo electrónico', state.loginForm.mail, mailError, 'type="email" autocomplete="email" placeholder="nombre@mail.com"')}
+     ${renderLoginField('lgPass', 'Contraseña', state.loginForm.pass, passError, 'type="password" autocomplete="current-password"')}
      <button type="submit" class="login-submit btn pri" data-act="login">Iniciar sesión</button>
+     ${state.pendingExport?'<button type="button" class="login-secondary btn" data-act="noSave">Descargar sin guardar</button><hr class="login-divider">':''}
      <p class="login-actions">¿No tenés cuenta? <button type="button" class="link" data-act="login">Registrarse</button></p>
-     ${state.pendingExport?`<hr class="login-divider"><div class="center-text"><button type="button" class="link" data-act="noSave">Descargar sin guardar</button></div>`:''}
     </form></main>`;
+  };
 
   function renderTrashButton(state) {
     return `<button class="btn with-icon" data-go="S9">${renderIcon('trash-2')} Papelera${state.trash.length?` (${state.trash.length})`:''}</button>`;
