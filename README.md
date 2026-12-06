@@ -4,7 +4,7 @@ Prototipo publicado: https://abrilvj.github.io/OptativaUX/
 
 ## Ejecución local
 
-Desde la raíz del proyecto, iniciá un servidor estático con `python -m http.server 8000` y abrí `http://localhost:8000/wireflow-tp3.html`. El prototipo también se puede abrir directamente en el navegador. Usá el servidor para probar la persistencia del tema con un origen estable.
+Desde la raíz del proyecto, iniciá un servidor estático con `python -m http.server 8000` y abrí `http://localhost:8000/`. El prototipo también se puede abrir directamente en el navegador. Usá el servidor para probar la persistencia del tema con un origen estable.
 
 La aplicación ocupa toda la ventana. La barra inferior de controles del prototipo permite simular una sesión activa y un error de importación, volver al paso anterior y reiniciar el recorrido. La carga, la sesión, el guardado y la exportación representan simulaciones del prototipo.
 
@@ -15,7 +15,7 @@ La aplicación ocupa toda la ventana. La barra inferior de controles del prototi
 ├── .gitignore
 ├── LICENSE-lucide.txt
 ├── README.md
-├── wireflow-tp3.html
+├── index.html
 ├── styles.css
 ├── assets/
 │   └── uply-hero.svg
@@ -27,7 +27,7 @@ La aplicación ocupa toda la ventana. La barra inferior de controles del prototi
     └── app.js
 ```
 
-- `wireflow-tp3.html` contiene el punto de montaje y la barra de simulación, ubicada al pie. Carga los scripts en el orden requerido para abrir el prototipo desde un archivo o un servidor estático.
+- `index.html` contiene el punto de montaje y la barra de simulación, ubicada al pie. Carga los scripts en el orden requerido para abrir el prototipo desde un archivo o un servidor estático.
 - `scripts/theme.js` aplica y conserva la preferencia de tema.
 - `scripts/cv.js` reúne los datos iniciales, las plantillas disponibles y las reglas de validación.
 - `scripts/components.js` contiene los componentes compartidos y la generación de la vista del CV.
