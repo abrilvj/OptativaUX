@@ -1,5 +1,7 @@
 # Uply
 
+Prototipo publicado: https://abrilvj.github.io/OptativaUX/
+
 ## Ejecución local
 
 Desde la raíz del proyecto, iniciá un servidor estático con `python -m http.server 8000` y abrí `http://localhost:8000/wireflow-tp3.html`. El prototipo también se puede abrir directamente en el navegador. Usá el servidor para probar la persistencia del tema con un origen estable.
