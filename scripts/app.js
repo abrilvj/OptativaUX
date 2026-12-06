@@ -25,10 +25,13 @@
   let saveTimer;
   let toastTimer;
   let uploadProgressTimer;
+  let uploadDoneTimer;
   let recordedTypingSnapshot = false;
 
   /* Estado, navegación y ciclo de renderizado */
   function reset() {
+    clearTimeout(uploadProgressTimer);
+    clearTimeout(uploadDoneTimer);
     state = {
       screen: 'P1',
       hist: [],
@@ -85,7 +88,14 @@
 
   function back() {
     const destination = state.hist.at(-1);
-    if (destination) requestDraftExit(destination, '#bBack', true);
+    if (!destination) return;
+    // «Atrás» de la barra cierra cualquier diálogo o menú abierto de la pantalla actual.
+    state.leaveDraft = null;
+    state.exportDialog = false;
+    state.menu = null;
+    state.confirmDel = null;
+    state.confirmPurge = null;
+    requestDraftExit(destination, '#bBack', true);
   }
 
   function isDraftScreen(id) {
@@ -151,6 +161,22 @@
     focusTarget.focus({ preventScroll: true });
   }
 
+  // El menú de un CV se abre hacia arriba si hacia abajo lo taparía la barra del prototipo o el borde de la ventana.
+  function placeRecordMenu() {
+    const menu = screen.querySelector('.menu');
+    if (!menu) return;
+    const rect = menu.getBoundingClientRect();
+    const toolbarTop = toolbar.getBoundingClientRect().top;
+    const limit = Math.min(window.innerHeight, toolbarTop > rect.top ? toolbarTop : Infinity);
+    if (rect.bottom <= limit) return;
+    const anchorTop = menu.parentElement.getBoundingClientRect().top;
+    if (anchorTop - rect.height >= 0) {
+      menu.classList.add('menu-up');
+    } else {
+      menu.scrollIntoView({ block: 'nearest' });
+    }
+  }
+
   // Un nuevo render reemplaza el control enfocado: si sigue en la pantalla, se le devuelve el foco y el cursor.
   function readFocusedField() {
     const active = document.activeElement;
@@ -188,8 +214,8 @@
     const dialog = state.leaveDraft ? renderDiscardDialog() : '';
     screen.innerHTML = renderScreen(state) + renderToast(state.toast, state.toastAct) + dialog;
     syncThemeToggle();
-    toolbar.inert = Boolean(state.leaveDraft || state.exportDialog);
     focusAfterRender(sameScreen, focusedMenu, focusedField);
+    placeRecordMenu();
 
     if (sameScreen) {
       SCROLL_PANELS.forEach((selector, index) => {
@@ -234,7 +260,8 @@
       const label = document.getElementById('stepTxt');
       if (label) label.textContent = 'Extrayendo tus datos…';
     }, 800);
-    setTimeout(completeUpload, 1700);
+    clearTimeout(uploadDoneTimer);
+    uploadDoneTimer = setTimeout(completeUpload, 1700);
   }
 
   function completeUpload() {

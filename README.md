@@ -6,7 +6,7 @@ Prototipo publicado: https://abrilvj.github.io/OptativaUX/
 
 Desde la raíz del proyecto, iniciá un servidor estático con `python -m http.server 8000` y abrí `http://localhost:8000/`. El prototipo también se puede abrir directamente en el navegador. Usá el servidor para probar la persistencia del tema con un origen estable.
 
-La aplicación ocupa toda la ventana. La barra inferior de controles del prototipo permite simular una sesión activa y un error de importación, volver al paso anterior y reiniciar el recorrido. La carga, la sesión, el guardado y la exportación representan simulaciones del prototipo.
+La aplicación ocupa toda la ventana. La barra inferior de controles del prototipo permite simular una sesión activa y un error de importación, volver al paso anterior y reiniciar el recorrido. Estos controles responden también con un diálogo abierto: por ejemplo, «Simular error al subir CV» se puede tildar mientras se sube el archivo. La carga, la sesión, el guardado y la exportación representan simulaciones del prototipo.
 
 ## Organización del código
 
@@ -49,9 +49,9 @@ La selección del método ofrece dos tarjetas de igual jerarquía. El editor y l
 
 - Ejecutá `node --check` sobre cada archivo de `scripts/` para verificar la sintaxis.
 - Probá los dos temas en escritorio y móvil, alterná con Tab y Enter, recargá y usá «Reiniciar». Verificá que el tema persista y que alternarlo con un borrador abierto conserve los campos.
-- Recorré las dos formas de crear un CV, la carga de ejemplo con y sin error, la edición, la selección de plantilla, la revisión, la exportación a PDF desde el diálogo de impresión y las acciones de Mis CV y Papelera.
+- Recorré las dos formas de crear un CV, la carga de ejemplo con y sin error, la edición, la selección de plantilla, la revisión, la exportación a PDF desde el diálogo de impresión y las acciones de Mis CV y Papelera. En móvil, abrí «Más opciones» en el último CV de la lista y verificá que «Descargar PDF» y «Eliminar» queden visibles y no los tape la barra del prototipo.
 - Fechas: en Experiencia, Educación y Proyectos escribí solo el año (2023) o mes y año (03/2023) y verificá que se acepten y que 0000, 13/2023 o 3/2023 muestren el error. Tildá «Trabajo actual», «Lo estoy cursando» o «Proyecto en curso»: el fin se deshabilita y la vista previa muestra «03/2024 – Actualidad». Destildala (el foco vuelve al campo de fin) y probá «Deshacer».
-- Plantillas: al crear un CV nuevo o importado, el panel «Plantilla» aparece abierto junto a «Datos personales», con las tres tarjetas en fila (apiladas en móvil). Cerralo, abrí otra sección y creá otro CV: se respeta el cierre durante la sesión. Al editar un CV guardado empieza colapsado.
+- Plantillas: al crear un CV nuevo o importado, el panel «Plantilla» aparece abierto junto a «Datos personales», con las tres tarjetas apiladas dentro de un panel con scroll propio, para que «Datos personales» siga a la vista. Cerralo, abrí otra sección y creá otro CV: se respeta el cierre durante la sesión. Al editar un CV guardado empieza colapsado.
 - Tarjetas: el encabezado muestra «(sin nombre)» atenuado hasta completar el primer campo. Con Tab, el botón de ayuda abre la explicación del nombre; también se abre con clic o toque y se cierra con Escape o clic afuera. La casilla «Incluir en el CV» queda con los controles de la derecha.
 - Corrector ortográfico: escribí mal una palabra en el resumen y en el contenido de una sección personalizada y verificá el subrayado del navegador. Correo, teléfono, enlaces, fechas e inicio de sesión no lo tienen.
 - Revisión: ocultá una sección y verificá que «Qué incluye tu CV» liste solo las incluidas como texto, sin casillas, y agrupe las ocultas en «No se incluyen en el PDF: …».

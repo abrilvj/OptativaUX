@@ -399,7 +399,8 @@ body {
 .toolbar {
   position: sticky;
   inset-block-end: 0;
-  z-index: 50;
+  /* Por encima del fondo de los diálogos: los controles del prototipo siempre responden. */
+  z-index: 70;
   display: flex;
   align-items: center;
   flex-wrap: wrap;
@@ -1683,6 +1684,11 @@ body {
   border-radius: var(--radius-input);
   background: var(--color-background-surface);
   box-shadow: var(--shadow-raised);
+}
+
+/* Se abre hacia arriba cuando abajo no entra o lo taparía la barra del prototipo. */
+.menu.menu-up {
+  inset-block: auto calc(100% + var(--space-1));
 }
 
 .menu button {
