@@ -201,40 +201,41 @@ const screens = (() => {
           `<p class="hint">Separá con comas. Priorizá las que pide la oferta.</p>`;
       } else {
         body=renderSectionVisibility(state, k)+(d[k].length?'':`<p class="hint">Todavía no agregaste ninguna. Podés agregar varias y elegir cuáles incluir en cada versión.</p>`)+
-        d[k].map((it,i)=>renderEntryCard(k, it, i, d[k].length)).join('')+
+        d[k].map((it,i)=>renderEntryCard(state, k, it, i, d[k].length)).join('')+
         `<div class="actions"><button class="btn sm with-icon" data-add="${k}">${renderIcon('plus')} Añadir ${t.toLowerCase()==='experiencia'?'experiencia':t.toLowerCase()==='educación'?'educación':'proyecto'}</button>
          ${d[k].length>1?`<button class="caption link" data-sort="${k}">Ordenar por fecha</button>`:''}</div>`;
       }
     }
     return renderAccordion(state.open, { key: k, title: t, detail: count, body });
   }
-  // El nombre de la tarjeta sale del primer campo; la casilla de inclusión va con los controles de la derecha.
-  function renderEntryCard(k, it, i, count){
+  // Resumen de la tarjeta cerrada: cargo y fechas, para distinguir entradas parecidas.
+  function renderEntryDetail(it){
+    const end = it.h===CURRENT_END ? 'Actualidad' : it.h;
+    const dates = [it.d, end].filter(Boolean).join(' – ');
+    return [it.b, dates].filter(Boolean).map(escapeHtml).join(' · ');
+  }
+
+  // Cada tarjeta se abre y cierra por su cuenta. El nombre sale del primer campo; cerrada muestra
+  // solo nombre, resumen e «Incluir en el CV», y abierta suma los campos, subir, bajar y eliminar.
+  function renderEntryCard(state, k, it, i, count){
     const L=entryLabels[k];
     const nameId=`item-${k}-${i}`;
     const helpId=`help-${k}-${i}`;
+    const bodyId=`item-body-${k}-${i}`;
+    const open=Boolean(state.openItems[it.id]);
+    const detail=open ? '' : renderEntryDetail(it);
     const current=it.h===CURRENT_END;
-    const endField = current
-      ? renderField(`${k}.${i}.h`, 'Finalización', 'Actualidad', { disabled: true, spellcheck: false })
-      : renderField(`${k}.${i}.h`, 'Finalización', it.h, { placeholder: 'aaaa o mm/aaaa', rule: 'endDate' });
-    return `<div class="item ${it.on?'':'off'}" role="group" aria-labelledby="${nameId}">
-      <div class="item-h">
-       <div class="item-title">
-        <span class="item-name${it.a?'':' is-unnamed'}" id="${nameId}">${escapeHtml(it.a)||UNNAMED_LABEL}</span>
-        <span class="help-anchor">
-         <button type="button" class="help-btn" data-help="${helpId}" aria-label="¿Qué es este nombre?" aria-expanded="false" aria-controls="${helpId}" title="¿Qué es este nombre?">${renderIcon('circle-help')}</button>
-         <span class="help-pop" id="${helpId}" hidden>Es el nombre de la tarjeta. Se toma del primer campo (por ejemplo, la empresa) y sirve para que la reconozcas en la lista.</span>
-        </span>
-       </div>
-       <div class="item-controls">
-        <label class="item-include" title="Incluir en el CV"><input type="checkbox" id="tog-${k}-${i}" data-tog="${k}.${i}" ${it.on?'checked':''} aria-label="Incluir en el CV"><span class="item-include-text">Incluir en el CV</span></label>
-        <span class="item-tools">
+    const tools = open ? `<span class="item-tools">
          <button class="ic" data-mv="${k}.${i}.-1" aria-label="Subir elemento" title="Subir elemento" ${i?'':'disabled'}>${renderIcon('arrow-up')}</button>
          <button class="ic" data-mv="${k}.${i}.1" aria-label="Bajar elemento" title="Bajar elemento" ${i<count-1?'':'disabled'}>${renderIcon('arrow-down')}</button>
          <button class="ic" data-del="${k}.${i}" aria-label="Eliminar elemento" title="Eliminar elemento">${renderIcon('trash-2')}</button>
-        </span>
-       </div>
-      </div>
+        </span>` : '';
+    let body = `<div id="${bodyId}" hidden></div>`;
+    if (open) {
+      const endField = current
+        ? renderField(`${k}.${i}.h`, 'Finalización', 'Actualidad', { disabled: true, spellcheck: false })
+        : renderField(`${k}.${i}.h`, 'Finalización', it.h, { placeholder: 'aaaa o mm/aaaa', rule: 'endDate' });
+      body = `<div id="${bodyId}" class="item-body">
       ${renderField(`${k}.${i}.a`, L[0], it.a, { titleTarget: nameId })}
       ${renderField(`${k}.${i}.b`, L[1], it.b)}
       <div class="row2">${renderField(`${k}.${i}.d`, 'Inicio', it.d, { placeholder: 'aaaa o mm/aaaa', rule: 'startDate' })}
@@ -242,6 +243,27 @@ const screens = (() => {
         <label class="checkbox-row current-row"><input type="checkbox" id="cur-${k}-${i}" data-current="${k}.${i}" ${current?'checked':''}> ${currentLabels[k]}</label>
        </div></div>
       ${renderField(`${k}.${i}.t`, L[2], it.t, { multiline: true })}</div>`;
+    }
+    // La zona del nombre abre la tarjeta con el mouse; con teclado se usa el botón del chevron.
+    return `<div class="item ${it.on?'':'off'} ${open?'is-open':'is-closed'}" role="group" aria-labelledby="${nameId}">
+      <div class="item-h">
+       <div class="item-summary" data-item="${k}.${i}">
+        <div class="item-title">
+         <span class="item-name${it.a?'':' is-unnamed'}" id="${nameId}">${escapeHtml(it.a)||UNNAMED_LABEL}</span>
+         <span class="help-anchor">
+          <button type="button" class="help-btn" data-help="${helpId}" aria-label="¿Qué es este nombre?" aria-expanded="false" aria-controls="${helpId}" title="¿Qué es este nombre?">${renderIcon('circle-help')}</button>
+          <span class="help-pop" id="${helpId}" hidden>Es el nombre de la tarjeta. Se toma del primer campo (por ejemplo, la empresa) y sirve para que la reconozcas en la lista.</span>
+         </span>
+        </div>
+        ${detail ? `<span class="item-detail">${detail}</span>` : ''}
+       </div>
+       <div class="item-controls">
+        <label class="item-include" title="Incluir en el CV"><input type="checkbox" id="tog-${k}-${i}" data-tog="${k}.${i}" ${it.on?'checked':''} aria-label="Incluir en el CV"><span class="item-include-text">Incluir en el CV</span></label>
+        ${tools}
+        <button type="button" class="ic item-chevron-btn" id="itog-${k}-${i}" data-item="${k}.${i}" aria-expanded="${open}" aria-controls="${bodyId}" aria-labelledby="itog-${k}-${i}-label ${nameId}"><span class="sr-only" id="itog-${k}-${i}-label">Datos de</span>${renderIcon('chevron-down', 'acc-chevron')}</button>
+       </div>
+      </div>
+      ${body}</div>`;
   }
   function renderSectionVisibility(state, k){
     return `<label class="checkbox-row"><input type="checkbox" data-hide="${k}" ${state.data.hidden[k]?'checked':''}> Ocultar esta sección en el CV</label>`

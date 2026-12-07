@@ -51,6 +51,8 @@
       // El panel de plantillas tiene su propio estado: arranca abierto en CVs nuevos o importados.
       tplOpen: true,
       tplClosedByUser: false,
+      // Tarjetas de experiencia, educación y proyectos abiertas, por id de entrada. No forma parte del CV.
+      openItems: {},
       save: 'saved',
       undo: [],
       emailErr: false,
@@ -139,6 +141,10 @@
         const invalidField = firstInvalidExportField(state.data);
         if (invalidField) {
           state.open = invalidField.section;
+          // Si el error está en una tarjeta cerrada, se abre para mostrar el campo.
+          const [, index] = invalidField.id.split('.');
+          const entry = state.data[invalidField.section][index];
+          if (entry?.id != null) state.openItems[entry.id] = true;
           render();
           document.getElementById(invalidField.id)?.focus();
           return;
@@ -351,6 +357,7 @@
     state.fromImport = true;
     state.cvName = state.fileName.replace(/\.[^.]+$/, '');
     state.undo = [];
+    state.openItems = {};
     state.tplOpen = !state.tplClosedByUser;
     startCv();
     state.hist = state.hist.filter(id => id !== 'S1' && id !== 'S2');
@@ -411,6 +418,7 @@
     state.fromImport = false;
     state.cvName = 'Mi CV';
     state.undo = [];
+    state.openItems = {};
     state.tplOpen = !state.tplClosedByUser;
     if (openPersonal) state.open = 'personal';
     startCv();
@@ -462,6 +470,7 @@
     state.editing = null;
     state.open = 'personal';
     state.undo = [];
+    state.openItems = {};
     state.fromImport = false;
     state.pendingExport = false;
     state.exportDialog = false;
@@ -571,10 +580,27 @@
     notify('Sección eliminada · podés deshacerla');
   }
 
+  // Una entrada nueva aparece abierta, con el foco en su primer campo.
   function addEntry(section) {
     snapshot();
-    state.data[section].push({ id: nextId++, a: '', b: '', d: '', h: '', t: '', on: true });
+    const entry = { id: nextId++, a: '', b: '', d: '', h: '', t: '', on: true };
+    state.data[section].push(entry);
+    state.openItems[entry.id] = true;
     refreshEditor();
+    const firstField = document.getElementById(`${section}.${state.data[section].length - 1}.a`);
+    if (firstField) {
+      firstField.focus();
+      firstField.scrollIntoView({ block: 'nearest' });
+    }
+  }
+
+  function toggleEntry(path) {
+    const [section, index] = path.split('.');
+    const entry = state.data[section][index];
+    if (!entry) return;
+    state.openItems[entry.id] = !state.openItems[entry.id];
+    render();
+    document.getElementById(`itog-${section}-${index}`)?.focus({ preventScroll: true });
   }
 
   function moveEntry(path) {
@@ -616,6 +642,7 @@
     state.undo = [];
     state.editing = Number(index);
     state.draftBaseline = record;
+    state.openItems = {};
     state.tplOpen = false;
     go('P3');
   }
@@ -623,6 +650,7 @@
   function startCopy() {
     state.cvName += ' (copia)';
     state.undo = [];
+    state.openItems = {};
     state.tplOpen = false;
     state.fromImport = false;
     startCv();
@@ -916,6 +944,7 @@
     mv: moveEntry,
     del: deleteEntry,
     sort: sortEntries,
+    item: toggleEntry,
     edit: editSavedCv,
     dup: duplicateSavedCv,
     dl: downloadSavedCv,
