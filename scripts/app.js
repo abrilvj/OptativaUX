@@ -12,12 +12,17 @@
   const sessionToggle = document.getElementById('tLog');
   const uploadErrorToggle = document.getElementById('tErr');
   const toolbar = backButton.closest('.toolbar');
+  const announcer = document.getElementById('announcer');
 
   const SCROLL_PANELS = ['.sidecol', '.tpl-list', '.preview-wrap'];
   const SAVE_DELAY = 900;
   const TOAST_DURATION = 1800;
   const EXPORT_TOAST_DURATION = 6000;
   const UNDO_LIMIT = 30;
+  const SCREEN_TITLES = {
+    P2: 'Crear un CV', S1: 'Subí tu CV', S2: 'Subiendo tu CV', S3: 'No pudimos leer tu CV',
+    S5: 'Iniciar sesión', P5: 'Mis CV', S9: 'Papelera',
+  };
 
   let state;
   let previousScreen;
@@ -27,6 +32,9 @@
   let uploadProgressTimer;
   let uploadDoneTimer;
   let recordedTypingSnapshot = false;
+  let dialogReturn = null;
+  let announceTimer;
+  let lastSaveAnnouncement = '';
 
   /* Estado, navegación y ciclo de renderizado */
   function reset() {
@@ -79,6 +87,7 @@
     state.menu = null;
     state.confirmDel = null;
     state.confirmPurge = null;
+    if (destination === 'P3' && state.screen !== 'P3') lastSaveAnnouncement = '';
     if (!skipHistory && state.screen !== destination) {
       state.hist.push(state.screen);
     }
@@ -141,13 +150,49 @@
     go(destination);
   }
 
-  function focusAfterRender(sameScreen, focusedMenu, focusedField) {
+  // Describe el control enfocado con selectores estables, porque render() lo reemplaza por uno nuevo.
+  function describeControl(element) {
+    if (!element || !screen.contains(element)) return null;
+    const selectors = [];
+    const attribute = clickAttributes.find(name => element.hasAttribute(`data-${name}`));
+    if (attribute) selectors.push(`[data-${attribute}="${CSS.escape(element.dataset[attribute])}"]`);
+    if (element.id) selectors.push(`#${CSS.escape(element.id)}`);
+    // Una opción del menú «Más opciones» desaparece al cerrarse: el foco vuelve a su botón.
+    const kebab = element.closest('.menu-anchor')?.querySelector('[data-menu]');
+    if (kebab && kebab !== element) selectors.push(`[data-menu="${CSS.escape(kebab.dataset.menu)}"]`);
+    return selectors.length ? selectors : null;
+  }
+
+  // Al cambiar de pantalla, el foco va al título para que el teclado y el lector de pantalla empiecen por ahí.
+  function focusHeading() {
+    const heading = screen.querySelector('h1');
+    if (!heading) return;
+    heading.tabIndex = -1;
+    heading.focus({ preventScroll: true });
+  }
+
+  function focusAfterRender(sameScreen, focusedMenu, focusedField, focusedControl, closedDialog, firstRender) {
     const modal = screen.querySelector('.modal');
     if (!modal) {
+      const returnTo = dialogReturn;
+      dialogReturn = null;
+      if (closedDialog) {
+        // Tras cerrar un diálogo, el foco vuelve al control que lo abrió.
+        const target = returnTo?.map(selector => screen.querySelector(selector)).find(Boolean);
+        if (target) {
+          target.focus({ preventScroll: true });
+          return;
+        }
+      }
       if (sameScreen && focusedMenu != null) {
         screen.querySelector(`[data-menu="${focusedMenu}"]`)?.focus({ preventScroll: true });
       } else if (sameScreen && focusedField) {
         restoreFocusedField(focusedField);
+      } else if (sameScreen && focusedControl && !closedDialog) {
+        focusedControl.map(selector => screen.querySelector(selector)).find(Boolean)?.focus({ preventScroll: true });
+      } else if (!firstRender && (!sameScreen || closedDialog) && !toolbar.contains(document.activeElement)) {
+        // La barra del prototipo conserva su foco para poder usar «Atrás» o «Reiniciar» varias veces seguidas.
+        focusHeading();
       }
       return;
     }
@@ -207,14 +252,19 @@
   function render() {
     const focusedMenu = document.activeElement?.getAttribute('data-menu');
     const focusedField = readFocusedField();
+    const focusedControl = describeControl(document.activeElement);
+    const hadDialog = Boolean(screen.querySelector('.modal'));
     const scrollPositions = SCROLL_PANELS.map(selector => screen.querySelector(selector)?.scrollTop);
+    const firstRender = previousScreen === undefined;
     const sameScreen = previousScreen === state.screen;
     previousScreen = state.screen;
 
     const dialog = state.leaveDraft ? renderDiscardDialog() : '';
     screen.innerHTML = renderScreen(state) + renderToast(state.toast, state.toastAct) + dialog;
     syncThemeToggle();
-    focusAfterRender(sameScreen, focusedMenu, focusedField);
+    const hasDialog = Boolean(screen.querySelector('.modal'));
+    if (hasDialog && !hadDialog) dialogReturn = focusedControl;
+    focusAfterRender(sameScreen, focusedMenu, focusedField, focusedControl, hadDialog && !hasDialog, firstRender);
     placeRecordMenu();
 
     if (sameScreen) {
@@ -227,22 +277,46 @@
     syncDocumentTitle();
   }
 
-  // Como en un editor de documentos, la pestaña muestra el nombre del CV mientras se edita o revisa.
+  // Cada pantalla tiene su título. Como en un editor de documentos, la pestaña muestra el nombre del CV mientras se edita o revisa.
   function syncDocumentTitle() {
-    const editingCv = state.screen === 'P3' || state.screen === 'P4';
-    document.title = editingCv ? `${state.cvName.trim() || 'Sin título'} · Uply` : APP_TITLE;
+    const cvName = state.cvName.trim() || 'Sin título';
+    if (state.screen === 'P3') document.title = `${cvName} · Editar · Uply`;
+    else if (state.screen === 'P4') document.title = `${cvName} · Revisar y exportar · Uply`;
+    else document.title = SCREEN_TITLES[state.screen] ? `${SCREEN_TITLES[state.screen]} · Uply` : APP_TITLE;
+  }
+
+  // Los mensajes de estado se anuncian desde una región viva fija, fuera de lo que render() reemplaza.
+  function announce(message) {
+    clearTimeout(announceTimer);
+    announcer.textContent = '';
+    announceTimer = setTimeout(() => {
+      const text = document.createElement('div');
+      text.innerHTML = message;
+      announcer.textContent = text.textContent.trim();
+    }, 100);
+  }
+
+  function isToastInUse() {
+    return Boolean(screen.querySelector('.toast:hover, .toast:focus-within'));
   }
 
   function notify(message, action = null, duration = TOAST_DURATION) {
     state.toast = message;
     state.toastAct = action;
     render();
+    announce(action ? `${message}. Opción disponible en el aviso: ${action[1]}.` : message);
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => {
+    // Un aviso con acción no se cierra mientras tiene el foco o el puntero encima.
+    const hideToast = () => {
+      if (action && isToastInUse()) {
+        toastTimer = setTimeout(hideToast, 1000);
+        return;
+      }
       state.toast = '';
       state.toastAct = null;
       render();
-    }, duration);
+    };
+    toastTimer = setTimeout(hideToast, duration);
   }
 
   /* Simulación de importación */
@@ -256,9 +330,11 @@
     requestAnimationFrame(() => {
       document.getElementById('prog')?.classList.add('is-running');
     });
+    announce('Subiendo tu CV…');
     uploadProgressTimer = setTimeout(() => {
       const label = document.getElementById('stepTxt');
       if (label) label.textContent = 'Extrayendo tus datos…';
+      announce('Extrayendo tus datos…');
     }, 800);
     clearTimeout(uploadDoneTimer);
     uploadDoneTimer = setTimeout(completeUpload, 1700);
@@ -303,8 +379,18 @@
     const preview = document.getElementById('preview');
     const undoButton = document.getElementById('undoBtn');
     if (saveIndicator) saveIndicator.innerHTML = renderSaveStatus(state);
+    announceSaveStatus();
     if (preview) preview.innerHTML = renderCvDocument(state.data);
     if (undoButton) undoButton.disabled = !state.undo.length;
+  }
+
+  // Anuncia el estado del guardado una vez por cambio, sin repetir «Guardando…» en cada tecla.
+  function announceSaveStatus() {
+    if (state.screen !== 'P3' || state.save === 'saving') return;
+    const status = renderSaveStatus(state);
+    if (status === lastSaveAnnouncement) return;
+    lastSaveAnnouncement = status;
+    announce(status);
   }
 
   function refreshEditor() {
@@ -578,6 +664,8 @@
     if (state.editing === index) state.editing = null;
     else if (state.editing > index) state.editing--;
     notify(`«${escapeHtml(name)}» se movió a la Papelera`, ['undoDel', 'Deshacer'], 6000);
+    // El foco pasa a «Deshacer»: así se alcanza con teclado y el aviso no se cierra mientras lo tenga.
+    screen.querySelector('#toastAction')?.focus({ preventScroll: true });
   }
 
   function undoDeletion() {
@@ -588,6 +676,7 @@
     if (state.editing != null && state.editing >= index) state.editing++;
     state.lastDel = null;
     notify('Se restauró el CV');
+    screen.querySelector(`[data-menu="${index}"]`)?.focus({ preventScroll: true });
   }
 
   function restoreCv(index) {
@@ -1023,6 +1112,16 @@
     } else if (state.exportDialog) {
       event.preventDefault();
       closeExportDialog();
+    } else if (screen.querySelector('.modal .close')) {
+      // Escape equivale a la X en el resto de los diálogos: subir CV, error de lectura y confirmaciones de borrado.
+      event.preventDefault();
+      screen.querySelector('.modal .close').click();
+    } else if (state.menu != null) {
+      event.preventDefault();
+      const menuIndex = state.menu;
+      state.menu = null;
+      render();
+      screen.querySelector(`[data-menu="${menuIndex}"]`)?.focus({ preventScroll: true });
     }
   });
 

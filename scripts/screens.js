@@ -70,7 +70,7 @@ const screens = (() => {
   renderers.S2 = state => renderers.P2(state, renderDialog(`<h2 id="dialog-title">Subí tu CV</h2>
     <div class="center-text"><div class="spinner" aria-hidden="true"></div>
     <div class="caption mono">${escapeHtml(state.fileName)}</div>
-    <div class="progress-label" id="stepTxt" role="status">Subiendo tu CV…</div>
+    <div class="progress-label" id="stepTxt">Subiendo tu CV…</div>
     <div class="bar" role="progressbar" aria-labelledby="stepTxt"><div id="prog"></div></div>
     <p class="helper">Esto tarda unos segundos.</p></div>`));
   renderers.S3 = state => renderers.P2(state, renderDialog(`<button class="close" aria-label="Cerrar" data-go="P2" title="Cerrar">${renderIcon('x')}</button><h2 id="dialog-title" class="with-icon">${renderIcon('triangle-alert', 'dialog-icon')} No pudimos leer tu CV</h2>
@@ -155,7 +155,7 @@ const screens = (() => {
     <button class="btn sm ghost with-icon" data-act="home">${renderIcon('arrow-left')} Volver</button>
     <label class="version-name"><span class="sr-only">Nombre de esta versión</span><input id="cvName" value="${escapeHtml(state.cvName)}" placeholder="Nombre de esta versión" title="Nombre de esta versión" spellcheck="true" lang="es"></label>
     <div class="editor-actions">
-     <span class="saveind" id="saveInd" role="status">${renderSaveStatus(state)}</span>
+     <span class="saveind" id="saveInd">${renderSaveStatus(state)}</span>
      ${state.logged ? '' : '<button class="link save-account" data-act="toLogin">Guardar en tu cuenta</button>'}
      <button class="btn sm with-icon" data-act="undo" ${state.undo.length?'':'disabled'} id="undoBtn">${renderIcon('undo-2')} Deshacer</button>
      <button class="btn sm pri with-icon" data-go="P4">${renderIcon('download')} Descargar PDF</button>
@@ -176,7 +176,7 @@ const screens = (() => {
     let body='';
     if(open){
       if(k==='personal'){
-        const textFields=[['nombre','Nombre completo'],['titulo','Título profesional']];
+        const textFields=[['nombre','Nombre completo','name'],['titulo','Título profesional','organization-title']];
         const linkFields=[['web','Sitio web','www.tusitio.com'],['linkedin','LinkedIn','linkedin.com/in/tu-usuario'],['github','GitHub','github.com/tu-usuario']];
         const foto = d.personal.foto;
         body=`<div class="field"><label for="photoFile">Foto (opcional)</label></div>
@@ -186,10 +186,10 @@ const screens = (() => {
             ${foto?'<button class="caption link" data-act="photoDel">Quitar foto</button>':'<button class="caption link" data-act="photoSample">Usar foto de ejemplo</button>'}</div></div>
           <p class="hint">JPG o PNG, cuadrada. Es opcional: muchas ofertas y filtros ATS prefieren CVs sin foto.</p>`+
           // renderField decide el corrector ortográfico nativo: activo en texto libre, apagado en correo, teléfono y enlaces.
-          textFields.map(([n,l])=>renderField(`personal.${n}`, l, d.personal[n])).join('')+
+          textFields.map(([n,l,ac])=>renderField(`personal.${n}`, l, d.personal[n], { autocomplete: ac })).join('')+
           renderField('personal.correo', 'Correo electrónico', d.personal.correo, { emailError: state.emailErr })+
           renderField('personal.telefono', 'Teléfono', d.personal.telefono, { rule: 'phone' })+
-          renderField('personal.ubicacion', 'Ubicación', d.personal.ubicacion)+
+          renderField('personal.ubicacion', 'Ubicación', d.personal.ubicacion, { autocomplete: 'address-level2' })+
           `<div class="link-group" role="group" aria-label="Enlaces">
             ${linkFields.map(([n,l,example])=>renderField(`personal.${n}`, l, d.personal[n], { link: true, placeholder: example, describedBy: 'links-help' })).join('')}
             <p class="field-help" id="links-help">Opcionales. Pegá el enlace de tu perfil tal como aparece en el navegador.</p>

@@ -89,7 +89,7 @@ const components = (() => {
   // activo y se apaga en los datos con formato (reglas de validación, correo y enlaces).
   function renderField(id, label, value, {
     multiline = false, placeholder, titleIndex, titleTarget, rule, emailError, link = false, help, describedBy,
-    disabled = false, spellcheck = !(rule || emailError !== undefined || link),
+    disabled = false, spellcheck = !(rule || emailError !== undefined || link), autocomplete,
   } = {}) {
     // El correo muestra el error registrado al salir del campo.
     const email = emailError !== undefined;
@@ -105,7 +105,8 @@ const components = (() => {
       titleIndex === undefined ? '' : `data-ctitle="${titleIndex}"`,
       titleTarget ? `data-title-target="${titleTarget}"` : '',
       rule ? `data-validate="${rule}" ${fieldRules[rule].attributes || ''}` : '',
-      email ? 'type="email" data-email' : '',
+      email ? 'type="email" data-email autocomplete="email"' : '',
+      autocomplete ? `autocomplete="${autocomplete}"` : '',
       link ? 'inputmode="url" autocomplete="url"' : '',
       spellcheck ? 'spellcheck="true" lang="es"' : 'spellcheck="false" autocorrect="off"',
       disabled ? 'disabled' : '',
@@ -263,8 +264,8 @@ const components = (() => {
 
   function renderToast(message, action) {
     if (!message) return '';
-    const actionButton = action ? `<button data-act="${action[0]}">${action[1]}</button>` : '';
-    return `<div class="toast" role="status"><span>${message}</span>${actionButton}</div>`;
+    const actionButton = action ? `<button id="toastAction" data-act="${action[0]}">${action[1]}</button>` : '';
+    return `<div class="toast"><span>${message}</span>${actionButton}</div>`;
   }
 
   return {

@@ -57,6 +57,8 @@ La selección del método ofrece dos tarjetas de igual jerarquía. El editor y l
 - Revisión: ocultá una sección y verificá que «Qué incluye tu CV» liste solo las incluidas como texto, sin casillas, y agrupe las ocultas en «No se incluyen en el PDF: …».
 - Diálogo de descarga: sin sesión, «Descargar PDF» abre «Tu CV está listo» con «Descargar sin guardar» y «Guardar en mi cuenta» del mismo peso. Cerralo con la X, con Escape y con clic en el fondo: se vuelve a la revisión con los datos intactos. «Descargar sin guardar» abre la impresión sin pasar por el inicio de sesión; «Guardar en mi cuenta» lleva al inicio de sesión, que también ofrece descargar sin guardar. Con sesión iniciada, la descarga guarda y abre la impresión directamente.
 - Inicio de sesión: enviá el formulario vacío, con un correo inválido y sin contraseña. Cada campo muestra su propio error, el foco va al primero inválido y el error se borra al escribir en ese campo.
+- Foco y teclado: al cambiar de pantalla el foco va al título (`h1`) y la pestaña muestra el nombre de la pantalla. Escape cierra todos los diálogos y el menú «Más opciones», y el foco vuelve al botón que los abrió. Al eliminar un CV, el foco pasa a «Deshacer» y el aviso no se cierra mientras tenga el foco o el puntero encima.
+- Mensajes de estado: el aviso, el estado del guardado y el progreso de la subida se anuncian desde la región viva fija `#announcer` de `index.html`, que `render()` no reemplaza. Verificalo con NVDA o VoiceOver.
 - Probá el ajuste de movimiento reducido del sistema y verificá los siguientes pares de contraste. [WCAG 2.2](https://www.w3.org/TR/WCAG22/#contrast-minimum)
 
 | Par de contraste | Claro | Oscuro | Mínimo |
